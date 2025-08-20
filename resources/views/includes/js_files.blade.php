@@ -2,7 +2,7 @@
         <script type="text/javascript" src="assets/js/jquery-1.10.2.min.js?ver=1.0.0"></script><!-- Load jQuery -->
         <!-- Vendor js -->
         <script src="assets/js/vendor.min.js?ver=1.0.0"></script>
-        
+
         <!-- App js -->
         <script src="assets/js/app.min.js?ver=1.0.0"></script>
 
@@ -36,7 +36,7 @@
 
 
         <script src="assets/select2/select2.min.js?ver=1.0.0"></script>
-        
+
         <script src="assets/js/popper.min.js"></script>
         <script src="assets/bootstrap4.4.1/bootstrap.min.js?ver=1.0.0" ></script>
         <script src="xassets/summernotebs4/summernote-bs4.min.js?ver=1.0.0"></script>
@@ -49,9 +49,9 @@
         <!-- TIMEPICKER -->
         <!--
         <script src="assets/fortimepicker/bootstrap-datetimepicker/js/bootstrap-datetimepicker.js"></script>
-        <script src="assets/fortimepicker/timepicker/bootstrap-timepicker.min.js"></script> 
+        <script src="assets/fortimepicker/timepicker/bootstrap-timepicker.min.js"></script>
         <script src="assets/fortimepicker/jquery-timepicker/jquery.timepicker.js"></script>
-        <script src="assets/fortimepicker/bootstrap-timepicker/bootstrap-timepicker.js"></script> 
+        <script src="assets/fortimepicker/bootstrap-timepicker/bootstrap-timepicker.js"></script>
         -->
 
 
@@ -70,5 +70,4 @@
         <script src="https://momentjs.com/downloads/moment.min.js?ver=1.0.0"></script>
 
 
-
-        <?php echo $script; ?>
+        {!! $script ?? '' !!}
