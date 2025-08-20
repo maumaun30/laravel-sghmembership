@@ -27,7 +27,9 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_name' => ['required', 'string'],
+            // Allow login either by email or by legacy user_name
+            'email' => ['required_without:user_name', 'string'],
+            'user_name' => ['required_without:email', 'string'],
             'password' => ['required', 'string'],
         ];
     }
@@ -41,11 +43,15 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('user_name', 'password'), $this->boolean('remember'))) {
+        $credentials = $this->filled('email')
+            ? $this->only('email', 'password')
+            : ['user_name' => $this->string('user_name'), 'password' => $this->string('password')];
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'user_name' => trans('auth.failed'),
+                $this->filled('email') ? 'email' : 'user_name' => trans('auth.failed'),
             ]);
         }
 
@@ -68,7 +74,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'user_name' => trans('auth.throttle', [
+            'email' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -80,6 +86,7 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $identifier = $this->filled('email') ? $this->string('email') : $this->string('user_name');
+        return Str::transliterate(Str::lower($identifier).'|'.$this->ip());
     }
 }
