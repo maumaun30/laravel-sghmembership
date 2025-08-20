@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\BlankController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('auth.login');
 });
+
+Route::get('blank', [BlankController::class, 'index']); 
 
 
 Route::middleware('auth')->group(function () {
