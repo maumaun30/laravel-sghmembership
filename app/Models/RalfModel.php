@@ -32,5 +32,4 @@ class RalfModel extends Model
         return $query->get();
     }
 
-    // Add more shared functions here (e.g. softDelete, insertBatch, etc.)
 }

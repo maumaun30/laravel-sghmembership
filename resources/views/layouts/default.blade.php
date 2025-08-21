@@ -520,28 +520,31 @@
                         </li>
                         @endcan
                   
-                        @can('users-lists')
-                        
-                        @endcan
-                        <li class="side-nav-item">
-                            <a href="users" class="side-nav-link">
-                                <i class=" uil-user-plus"></i>
-                                <span> Users </span>
-                            </a>
-                        </li>
 
 
-                        @can('role-lists')
-                        
-                        @endcan
+
                         <li class="side-nav-item">
-                            <a href="roles" class="side-nav-link">
-                                <i class="uil-cloud-lock"></i>
-                                <span> Roles and Permissions </span>
+                            <a data-bs-toggle="collapse" href="#sidebarAdmin" aria-expanded="false" aria-controls="sidebarAdmin" class="side-nav-link">
+                                <i class="uil-users-alt"></i>
+                                <span class="total_for_approvalx "></span>
+                                <span> Administrator </span>
+                                <span class="menu-arrow"></span>
                             </a>
+                            <div class="collapse" id="sidebarAdmin">
+                                <ul class="side-nav-second-level">
+                                    <li>
+                                        <a href="roles">Roles and Permissions</a>
+                                    </li>
+                                    <li>
+                                        <a href="users">Users</a>
+                                    </li>
+                                </ul>
+                            </div>
                         </li>
                     </ul>
                     <!--- End Sidemenu -->
+
+                        
 
                     <div class="clearfix"></div>
                 </div>

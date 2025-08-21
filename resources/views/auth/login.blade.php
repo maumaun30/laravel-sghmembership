@@ -52,18 +52,15 @@
                                     <h4 class="text-dark-50 text-center pb-0 fw-bold">Sign In</h4>
                                 </div>
 
-                                <form method="POST" action="{{ route('login') }}">
+                                <form id="loginForm">
 
                                     @csrf
 
                                     <div class="mb-3">
                                         <label for="user_name" class="form-label">Username</label>
                                         <input id="user_name" type="text" class="form-control @error('user_name') is-invalid @enderror" name="user_name" value="{{ old('user_name') }}"  autocomplete="user_name" autofocus placeholder="Enter your username">
-                                        @error('user_name')
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-                                        @enderror
+
+                                        <div class="alert invalidfeedback" style="color : #FF0000; margin-left: -20px;" id="error-user_name"></div>
                                     </div>
 
                                     <div class="mb-3" >
@@ -74,11 +71,9 @@
                                                 <span class="password-eye"></span>
                                             </div>
                                         </div>
-                                        @error('password')
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-                                        @enderror
+                                        
+                                        <div class="alert invalidfeedback" style="color : #FF0000; margin-left: -20px;"  id="error-password"></div>
+
                                     </div>
 
                                     <div class="mb-3 mb-3" style="display: none;">
@@ -125,6 +120,58 @@
         
         <!-- App js -->
         <script src="assets/js/app.min.js"></script>
+
+        <script>
+
+            // Disable right-click
+            document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            function ctrlShiftKey(e, keyCode) {
+              return e.ctrlKey && e.shiftKey && e.keyCode === keyCode.charCodeAt(0);
+            }
+
+            document.onkeydown = (e) => {
+              // Disable F12, Ctrl + Shift + I, Ctrl + Shift + J, Ctrl + U
+              if (
+                event.keyCode === 123 ||
+                ctrlShiftKey(e, 'I') ||
+                ctrlShiftKey(e, 'J') ||
+                ctrlShiftKey(e, 'C') ||
+                (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0))
+              )
+                return false;
+            };
+
+            $('#loginForm').on('submit', function(e) {
+                e.preventDefault(); // prevent default form submission
+
+                // Reset previous errors
+                $('.invalidfeedback').text('');
+
+                $.ajax({
+                    url: '{{ route("login") }}',
+                    method: 'POST',
+                    data: $(this).serialize(),
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        // Redirect or show success
+                        window.location.href = '/dashboard'; // or wherever
+                    },
+                    error: function(xhr) {
+                        if (xhr.status === 422) {
+                            let errors = xhr.responseJSON.errors;
+                            $.each(errors, function(key, value) {
+                                const field = $('[name="' + key + '"]');
+                                field.addClass('is-invalid');
+                                $('#error-' + key).text(value[0]);
+                            });
+                        }
+                    }
+                });
+            });
+        </script>
 
     </body>
 </html>

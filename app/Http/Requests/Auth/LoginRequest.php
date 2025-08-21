@@ -26,10 +26,14 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        /*return [
             // Allow login either by email or by legacy user_name
             'email' => ['required_without:user_name', 'string'],
             'user_name' => ['required_without:email', 'string'],
+            'password' => ['required', 'string'],
+        ];*/
+        return [
+            'user_name' => ['required', 'string'],
             'password' => ['required', 'string'],
         ];
     }

@@ -71,7 +71,7 @@
                 });
 
                 var createAddButton=function(){
-                    var _btnNew='<button id="btn_add" data-toggle="modal" data-target="" type="button" class="btn btn-primary" style="margin-bottom:15px;"><i class="fa fa-plus"></i> Add New Role</button>';
+                    var _btnNew='<button id="btn_add" data-toggle="modal" data-target="" type="button" class="btn btn-primary" style="margin-bottom:15px;"><i class="fa fa-plus"></i> Add Role</button>';
                     $("div.toolbar").html(_btnNew);
                 }();
 
@@ -79,6 +79,11 @@
 
 
             var bindEventHandlers = (function(){
+
+                $('#btn_cancel').click(function(){
+                    showList('show_table');
+                });
+
 
                 var detailRows = [];
 
@@ -148,14 +153,12 @@
 
                 $('#btn_add').click(function(){
                     _flag = "add";
-                    //$('#frm_role')[0].reset();
-                    $('img[name="role_photo"]').attr('src','assets/images/default/default-user.png');
+                    $('.form-control').removeClass('is-invalid');
+                    $('.invalid-feedback').text('');
+                    $('#frm_role')[0].reset();
                     showList('show_input');
+                    $('#btn_save').text('Add Role');
                 });
-
-                        $('#btn_cancel').click(function(){
-                            showList('show_table');
-                        });
 
 
                 $('#tbl_role_list tbody').on('click','button[name="edit_info"]',function(){
@@ -173,12 +176,9 @@
                             }
                         });
                     });
-                    
-                    $('img[name="role_photo"]').attr('src',data.role_photo);
-
+                  
                     showList('show_input');
-
-
+                    $('#btn_save').text('Update Role');
                 });
 
                 $('#tbl_role_list tbody').on('click','button[name="remove_info"]',function(){
@@ -191,7 +191,11 @@
 
                 $('#btn_save').click(function(){
                   
-                    if($("#frm_role").validationEngine('validate',{scroll: false})){
+                    //if($("#frm_role").validationEngine('validate',{scroll: false})){
+
+                        // Reset previous errors
+                        $('.form-control').removeClass('is-invalid');
+                        $('.invalid-feedback').text('');
 
                         var l = Ladda.create(this);
                         l.start();
@@ -200,7 +204,7 @@
                             createRole().done(function(response){
                                 showNotification(response);
                                 if(response.stat == 'success'){
-                                    dt.row.add(response.row_added[0]).draw();
+                                    dt.row.add(response.row_added).draw();
                                     $('#frm_role')[0].reset();
                                     showList('show_table');
                                 }
@@ -216,9 +220,9 @@
                             updateRole().done(function(response){
                                 showNotification(response);
                                 if(response.stat == 'success'){
-                                    dt.row(_selectRowObj).data(response.row_updated[0]).draw();
+                                    dt.row(_selectRowObj).data(response.row_updated).draw();
                                     $('#frm_role')[0].reset();
-                                    showList('show_table');                             
+                                    showList('show_table');                            
                                 }
                             }).always(function(){
 
@@ -228,7 +232,7 @@
                             });
                         }
                       
-                    }       
+                    //}       
                   
                 });
 
@@ -245,54 +249,12 @@
                   $('#modal_confirmation').modal('hide');
                 });
                 
-                $('#btn_browse_photo').click(function(event){
-                      event.preventDefault();
-                      $('input[name="file_upload_photo[]"]').click();
-                });
-
-
-                $('input[name="file_upload_photo[]"]').change(function(event){
-                    var _files=event.target.files;
-
-                    $('#div_img_loader_user').show();
-
-                    var data=new FormData();
-                    $.each(_files,function(key,value){
-                        data.append(key,value);
-                    });
-
-
-                    $.ajax({
-                        url : "roles-upload",
-                        type : "POST",
-                        data : data,
-                        cache : false,
-                        dataType : 'json',
-                        processData : false,
-                        contentType : false,
-                        headers   : {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-                        success : function(response){
-
-                            if(response.stat == "success"){
-                                $('img[name="role_photo"]').attr('src',response.path);
-                            }else{
-                                showNotification(response);
-                            }
-                            
-
-                        }
-                    });
-
-                });
-
 
             })();//bindEventHandlers    
 
               var reInitializeSpecificButton=function(id){
                   var parentDiv=$('#permissions_'+id);
                   parentDiv.on('click','button#btn_permissions_'+id,function(){
-
-
 
                       var l = Ladda.create(this);
                       l.start();            
@@ -330,7 +292,17 @@
                             "headers"    : {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
                     "beforeSend" : function(){
 
-                  }               
+                  },
+                    error: function(xhr) {
+                        if (xhr.status === 422) {
+                            let errors = xhr.responseJSON.errors;
+                            $.each(errors, function(key, value) {
+                                const field = $('[name="' + key + '"]');
+                                field.addClass('is-invalid');
+                                $('#error-' + key).text(value[0]);
+                            });
+                        }
+                  }                
 
                 });
             };
@@ -350,7 +322,17 @@
                     "headers"    : {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
                     "beforeSend" : function(){
 
-                    }
+                    },
+                    error: function(xhr) {
+                        if (xhr.status === 422) {
+                            let errors = xhr.responseJSON.errors;
+                            $.each(errors, function(key, value) {
+                                const field = $('[name="' + key + '"]');
+                                field.addClass('is-invalid');
+                                $('#error-' + key).text(value[0]);
+                            });
+                        }
+                  } 
 
                 });
             };
@@ -391,7 +373,6 @@
                     $('#div_input').show();
                 }
             }
-
 
 
     });//document

@@ -57,7 +57,7 @@
                 });
 
                 var createAddButton=function(){
-                    var _btnNew='<button id="btn_add" data-toggle="modal" data-target="" type="button" class="btn btn-primary" style="margin-bottom:15px;"><i class="fa fa-plus"></i> Add New User</button>';
+                    var _btnNew='<button id="btn_add" data-toggle="modal" data-target="" type="button" class="btn btn-primary" style="margin-bottom:15px;"><i class="fa fa-plus"></i> Add User</button>';
                     $("div.toolbar").html(_btnNew);
                 }();
 
@@ -123,8 +123,6 @@
 
                     getUserRole().done(function(resrole){
 
-                        alert(resrole.userRoleId)
-
                         //$('select[name="roles"]').val(resrole.userRoleId);
                         return false;
                     });
@@ -154,7 +152,7 @@
                             createUser().done(function(response){
                                 showNotification(response);
                                 if(response.stat == 'success'){
-                                    dt.row.add(response.row_added[0]).draw();
+                                    dt.row.add(response.row_added).draw();
                                     $('#frm_user')[0].reset();
                                     $('img[name="user_photo"]').attr('src','assets/images/default/default-user.png');
                                     showList('show_table');
@@ -171,7 +169,7 @@
                             updateUser().done(function(response){
                                 showNotification(response);
                                 if(response.stat == 'success'){
-                                    dt.row(_selectRowObj).data(response.row_updated[0]).draw();
+                                    dt.row(_selectRowObj).data(response.row_updated).draw();
                                     $('#frm_user')[0].reset();
                                     showList('show_table');                             
                                 }

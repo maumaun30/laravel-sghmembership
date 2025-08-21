@@ -31,6 +31,9 @@
                                 <tr>
                                     <th style="width: 5%;"></th>
                                     <th style="width: 25%;">Role</th>
+                                    <th style="width: 20%;">Organization</th>
+                                    <th style="width: 25%;">Received Notification</th>
+                                    <th style="width: 15%;">Photo</th>
                                     <th style="width: 10%;">Action</th>
                                 </tr>
                             </thead>
@@ -60,6 +63,8 @@
                             <div class="mb-3">
                                 <label for="role" class="form-label">Role</label>
                                 <input type="text" class="form-control validate[required]" id="name" name="name" placeholder="">
+
+                                <div class="invalid-feedback" id="error-name"></div>
                             </div>
 
                         

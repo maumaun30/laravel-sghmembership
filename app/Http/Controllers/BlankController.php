@@ -12,7 +12,7 @@ class BlankController extends Controller{
 
         $this->params['script'] = '';
 
-       return view('admin.blank',$this->params);
+       return view('pages.blank',$this->params);
 
     }
 
