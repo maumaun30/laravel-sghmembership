@@ -4,8 +4,8 @@
         <meta charset="utf-8" />
         <title>SGH Membership</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta content="Infiniperks" name="description" />
-        <meta content="Coderthemes" name="author" />
+        <meta content="SGH Membership" name="description" />
+        <meta content="MIS Dept" name="author" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
 
 
@@ -80,7 +80,23 @@
           transform: scale(10.5); /* (150% zoom - Note: if the zoom is too large, it will go outside of the viewport) */
         }
 
+        #global-loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.7);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
 
+        .extra-claim {
+            transition: all 0.3s ease;
+        }
         </style>
 
     </head>
@@ -89,9 +105,14 @@
         <!-- Begin page -->
         <div class="wrapper">
 
-            
+            <!-- Loader overlay -->
+            <div id="global-loader" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.7); z-index:9999; justify-content:center; align-items:center;">
+                <div class="spinner-border text-primary" role="status" style="width:3rem; height:3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+
             <!-- ========== Topbar Start ========== -->
-                        <!-- ========== Topbar Start ========== -->
             <div class="navbar-custom">
                 <div class="topbar container-fluid">
                     <div class="d-flex align-items-center gap-lg-2 gap-1">
@@ -242,286 +263,107 @@
                             </a>
                         </li>
 
+
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarMembers" aria-expanded="false" aria-controls="sidebarMembers" class="side-nav-link">
-                                <i class="uil-users-alt"></i>
-                                <span class="total_for_approvalx "></span>
+                            <a data-bs-toggle="collapse" href="#sidebarMembers" aria-expanded="true" aria-controls="sidebarMembers" class="side-nav-link">
+                                <i class="uil-folder-plus"></i>
                                 <span> Members </span>
                                 <span class="menu-arrow"></span>
                             </a>
-                            <div class="collapse" id="sidebarMembers">
+
+                            <div class="collapse show" id="sidebarMembers" style="">
                                 <ul class="side-nav-second-level">
 
                                     <li>
-                                        <a href="members">Approved Members</a>
+                                        <a href="new-member">New Member</a>
+                                    </li>
+                                    <li>
+                                        <a href="approval-queue">Approval Queue</a>
+                                    </li>
+                                    <li>
+                                        <a href="member-directory">Member Directory</a>
                                     </li>
 
+                                </ul>
+                                <ul class="side-nav-second-level">
+                                    <li class="side-nav-item">
+                                        <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="true" aria-controls="sidebarSecondLevel" class="">
+                                            <span> Memberships </span>
+                                            <span class="menu-arrow"></span>
+                                        </a>
+                                        <div class="collapse show" id="sidebarSecondLevel" style="">
+                                            <ul class="side-nav-third-level">
+                                                <li>
+                                                    <a href="active-membership">Active</a>
+                                                </li>
+                                                <li>
+                                                    <a href="expired-membership">Expired</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </li>
                                 </ul>
                             </div>
                         </li>
 
-               
-           
-
-                        @canany(['active-members-lists', 'members-list-search', 'for-approval-members-lists', 'inactive-members-lists'])
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarMembers" aria-expanded="false" aria-controls="sidebarMembers" class="side-nav-link">
-                                <i class="uil-users-alt"></i>
-                                <span class="total_for_approvalx "></span>
-                                <span> Members </span>
+                            <a data-bs-toggle="collapse" href="#sidebarMembership" aria-expanded="false" aria-controls="sidebarMembership" class="side-nav-link">
+                                <i class="uil-atm-card"></i>
+                                <span class=""></span>
+                                <span> Membership Cards </span>
                                 <span class="menu-arrow"></span>
                             </a>
-                            <div class="collapse" id="sidebarMembers">
+                            <div class="collapse" id="sidebarMembership">
                                 <ul class="side-nav-second-level">
-                                    @can('active-members-lists')
-                                    <li>
-                                        <a href="members">Approved Members</a>
-                                    </li>
-                                    @endcan
-
-                                    @can('members-list-search')
 
                                     <li>
-                                        <a href="activemembers">Search Members</a>
+                                        <a href="privilege-types">Privilege Types</a>
                                     </li>
-
-                                    @endcan
-
-
-                                    @can('for-approval-members-lists')
                                     <li>
-                                        <a href="members-forapproval">For Approval (SGH) <span class="total_for_approvalx"></span></a>
+                                        <a href="membership-cards">Cards</a>
                                     </li>
-                                    @endcan
-                                    @can('inactive-members-lists')
-                                    <li style="display:none;">
-                                        <a href="members-inactive">Inactive</a>
-                                    </li>
-                                    @endcan
+
                                 </ul>
                             </div>
                         </li>
-                        @endcanany
 
-                        @canany(['partners-lists', 'partner-for-approval-members-lists'])
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarPartners" aria-expanded="false" aria-controls="sidebarPartners" class="side-nav-link">
-                                <i class="uil-users-alt"></i>
-                                <span class="total_for_approvalx "></span>
-                                <span> Partners </span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarPartners">
-                                <ul class="side-nav-second-level">
-                                    @can('partners-lists')
-                                    <li class="side-nav-item">
-                                        <a href="partners" class="side-nav-link">
-
-                                           Unapproved Members 
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('partner-for-approval-members-lists')
-                                    <li class="side-nav-item">
-                                        <a href="members-forapprovalpartners" class="side-nav-link">
-
-                                           For Approval (Partners) 
-                                        </a>
-                                    </li>
-                                    @endcan
-                                </ul>
-                            </div>
-                        </li>
-                        @endcanany
-
-                        @can('slider-lists')
-                        <li class="side-nav-item">
-                            <a href="sliders" class="side-nav-link">
-                                <i class="uil-picture"></i>
-                                <span> Promotions </span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @can('faqs-list')
-                        <li class="side-nav-item">
-                            <a href="faqs" class="side-nav-link">
-                                <i class="uil-question-circle"></i>
-                                <span> Faqs </span>
-                            </a>
-                        </li>
-                        @endcan
-                        
-                        @can('ambassadors-lists')
-                        <li class="side-nav-item">
-                            <a href="ambassadors" class="side-nav-link">
-                                <i class="uil-building"></i>
-                                <span> Ambassadors </span>
-                            </a>
-                        </li>
-                        @endcan
-
-
-                        @can('notifications-lists')
-                        <li class="side-nav-item">
-                            <a href="notifications" class="side-nav-link">
-                                <i class="uil-bell"></i>
-                                <span>Emails and Push Notifs</span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @can('emailblast-list')
-                        <li class="side-nav-item" style="display: none;">
-                            <a href="emailblast" class="side-nav-link">
-                                <i class="uil-envelope"></i>
-                                <span>Email Blast</span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @canany(['referrals-list', 'promopoints-list'])
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarReferral" aria-expanded="false" aria-controls="sidebarReferral" class="side-nav-link">
-                                <i class="uil-book-reader "></i>
-                                <span> Referral Program</span>
+                                <i class="uil-book-reader"></i>
+                                <span class=""></span>
+                                <span> Referral Program </span>
                                 <span class="menu-arrow"></span>
                             </a>
                             <div class="collapse" id="sidebarReferral">
                                 <ul class="side-nav-second-level">
-                                    @can('referrals-list')
-                                    <li class="side-nav-item">
-                                        <a href="referrals" class="side-nav-link">
-
-                                           Referrals 
-                                        </a>
+                                    <li>
+                                        <a href="rewards">Rewards</a>
                                     </li>
-                                    @endcan
-                                    @can('promopoints-list')
-                                    <li class="side-nav-item">
-                                        <a href="promopoints" class="side-nav-link">
-
-                                           Card Points
-                                        </a>
+                                    <li>
+                                        <a href="referrals">Referrals</a>
                                     </li>
-                                    @endcan
-                                    @can('rewards-list')
-                                    <li class="side-nav-item">
-                                        <a href="rewards" class="side-nav-link">
-
-                                           Rewards
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    
-                                    
                                 </ul>
                             </div>
                         </li>
-                        @endcanany
-                 
-                        @canany(['salesreport-list', 'pointshistory-list'])
+
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarReport" aria-expanded="false" aria-controls="sidebarReport" class="side-nav-link">
+                            <a data-bs-toggle="collapse" href="#sidebarReports" aria-expanded="false" aria-controls="sidebarReports" class="side-nav-link">
                                 <i class="uil-print"></i>
+                                <span class=""></span>
                                 <span> Reports </span>
                                 <span class="menu-arrow"></span>
                             </a>
-                            <div class="collapse" id="sidebarReport">
+                            <div class="collapse" id="sidebarReports">
                                 <ul class="side-nav-second-level">
-                                    @can('salesreport-list')
-                                    <li class="side-nav-item">
-                                        <a href="salesreport" class="side-nav-link">
 
-                                           Sales Report 
-                                        </a>
+                                    <li>
+                                        <a href="sales-report">Sales Report</a>
                                     </li>
-                                    @endcan
-                                    @can('pointshistory-list')
-                                    <li class="side-nav-item">
-                                        <a href="pointshistory" class="side-nav-link">
 
-                                           Referral Points
-                                        </a>
-                                    </li>
-                                    @endcan
 
                                 </ul>
                             </div>
                         </li>
-                        @endcanany
-
-
-                        @can('master_file-promo-lists')
-                        <li class="side-nav-title">MASTER FILES</li>
-
-                        <li class="side-nav-item">
-                            <a href="promos" class="side-nav-link">
-                                <i class="uil-atm-card"></i>
-                                <span> Cards</span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @can('master_file-types-lists')
-                        <li class="side-nav-item">
-                            <a href="typesofprivileges" class="side-nav-link">
-                                <i class="uil-tag"></i>
-                                <span> Categories </span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @can('master_file-privileges-lists')
-                        <li class="side-nav-item">
-                            <a href="listsofprivileges" class="side-nav-link">
-                                <i class="uil-gift"></i>
-                                <span>Privileges </span>
-                            </a>
-                        </li>
-                        @endcan
-
-    
-                        <li class="side-nav-item" style="display: none;">
-                            <a href="partners" class="side-nav-link">
-                                <i class="uil-user-square"></i>
-                                <span> Partners </span>
-                            </a>
-                        </li>
-                    
-
-                        @can('departments-lists')
-                        <li class="side-nav-title">MAINTENANCE</li>
-
-                        <li class="side-nav-item">
-                            <a href="departments" class="side-nav-link">
-                                <i class="uil-building"></i>
-                                <span> Departments </span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @can('positions-lists')
-                        <li class="side-nav-item">
-                            <a href="positions" class="side-nav-link">
-                                <i class="uil-user-check"></i>
-                                <span> Positions </span>
-                            </a>
-                        </li>
-                        @endcan
-
-                        @can('profile-lists')
-                        <li class="side-nav-title">SETTINGS</li>
-                        <li class="side-nav-item">
-                            <a href="profile" class="side-nav-link">
-                                <i class=" uil-user-plus"></i>
-                                <span> User Profile </span>
-                            </a>
-                        </li>
-                        @endcan
-                  
-
-
 
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarAdmin" aria-expanded="false" aria-controls="sidebarAdmin" class="side-nav-link">

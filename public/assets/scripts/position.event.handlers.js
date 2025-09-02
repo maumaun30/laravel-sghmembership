@@ -6,8 +6,8 @@
             var _selectRowObj;
             var count_open = 0;
 
-                $('#div_list').show();
-                $('#div_input').hide();
+            $('#div_list').show();
+            $('#div_input').hide();
             
             var loadTable = function(){
 
@@ -41,7 +41,7 @@
             }();//end loadTable
 
 
-                 var bindEventHandlers = (function(){
+            var bindEventHandlers = (function(){
 
                 $('#btn_add').click(function(){
                     _flag = "add";

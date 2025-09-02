@@ -21,7 +21,7 @@ class RoleController extends Controller{
 
     public function show(){
 
-        $role = Role::select('id', 'name', 'organization', 'is_received_notif', 'role_photo')
+        $role = Roles::select('id', 'name', 'organization', 'is_received_notif', 'role_photo')
 				    ->where('is_active', true)
 				    ->where('is_deleted', false)
 				    ->orderBy('id', 'asc')

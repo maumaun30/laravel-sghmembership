@@ -64,7 +64,7 @@
             }();//end loadTable
 
 
-                 var bindEventHandlers = (function(){
+            var bindEventHandlers = (function(){
 
                 $('#btn_add').click(function(){
                     _flag = "add";

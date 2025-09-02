@@ -50,6 +50,20 @@ class User extends Authenticatable
         ];
     }
 
+    public function role()
+    {
+        return $this->belongsTo(Roles::class, 'role_id');
+    }
+
+
+
+
+
+
+
+
+
+
     public function get_users($user_id = null){
 
          $results = DB::select("SELECT a.id, a.role_id, a.user_fname, a.user_lname, a.user_email, a.user_name, a.password, a.department_id, a.position_id, a.user_photo, b.department_name, c.position_name, d.name as role_name, d.organization
