@@ -11,4 +11,12 @@
 </div>
 <input type="hidden" name="member_promo_id" id="member_promo_id" value="{{ $member_promo_id }}">  
 <div id="membership-container"></div>
+
+
+<script>
+    window.history.pushState(null, "", window.location.href);
+	window.onpopstate = function () {
+	    window.history.pushState(null, "", window.location.href);
+	};
+</script>
 @endsection

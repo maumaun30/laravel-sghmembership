@@ -16,25 +16,25 @@
 
                 $(document).on('click','#btn_proceed_to_payment',function(){
 
-                    // Remove "disabled" class first if present
+        
                     var paymentTabLink = $('a[href="#payment-information"]');
                     paymentTabLink.removeClass('disabled');
 
-                    // Use Bootstrap 5 Tab API to show
+
                     var tab = new bootstrap.Tab(paymentTabLink[0]);
                     tab.show();
 
-                    // Optional: re-disable the tab after showing
+ 
                     paymentTabLink.addClass('disabled');
 
                 });
 
                 $(document).on('click','#btn_back_to_personal_info',function(){
 
-                    // Select the Personal Info tab link
+
                     var personalTabLink = $('a[href="#billing-information"]')[0];
 
-                    // Show the tab using Bootstrap 5 Tab API
+      
                     var tab = new bootstrap.Tab(personalTabLink);
                     tab.show();
 
@@ -119,7 +119,7 @@
 
             var updatePayment = function(){
 
-                var _data = { member_promo_id : $('#member_promo_id').val(), or_number : $('#or_number').val(), or_image : $('img[name="or_image"]').attr('src') }
+                var _data = { account_no : $('#account_no').val(), member_promo_id : $('#member_promo_id').val(), payment_method : $('#payment_method').val(), or_number : $('#or_number').val(), or_image : $('img[name="or_image"]').attr('src') }
 
                 return $.ajax({
                     "dataType"  : "json",

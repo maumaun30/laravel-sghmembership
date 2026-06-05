@@ -300,6 +300,11 @@
 
                     showList('show_privilege');
 
+                    $('#tbl_preview tbody').html(''); 
+                    $('#access_id').val(null).trigger('change');
+                    $('#frm_listofprivilege')[0].reset();
+                    $('.summernote').summernote('code','');
+
                     let card_id = $('#card_id').val();
 
                     $('#promo_id').val(card_id);
@@ -327,10 +332,10 @@
                 });
 
 
-                $('#btn_browse_photo').click(function(event){
+                /*$('#btn_browse_photo').click(function(event){
                     event.preventDefault();
                     $('input[name="file_upload_privilege_image[]"]').click();
-                });
+                });*/
 
                 $('input[name="file_upload_privilege_image[]"]').change(function(event){
                     var _files = event.target.files;
@@ -383,7 +388,26 @@
                             if(response.stat == 'success'){
 
                                 $('#frm_listofprivilege')[0].reset();
-                                showList('show_table');
+                                // showList('show_table');
+
+
+                                var _data = {promo_id : response.row_added.promo_id};
+
+                                $.ajax({
+                                    "dataType" : "html",
+                                    "type"       : "GET",
+                                    "url"        : "membership-cards-get-desc",
+                                    "data" : _data,
+                                    "beforeSend" : function(){ 
+                                    },
+                                    "success"    : function(htmlresponse){
+
+                                        $('#div_card_desc').html(htmlresponse);
+
+                                    }
+                                });
+
+                                showList('show_desc');
                             }
                         }).always(function(){
 
@@ -399,7 +423,26 @@
                             if(response.stat == 'success'){
                                 //dt.row(_selectRowObj).data(response.row_updated[0]).draw();
                                 $('#frm_listofprivilege')[0].reset();
-                                showList('show_table');                             
+                                //showList('show_table');  
+
+
+                                var _data = {promo_id : response.row_updated.promo_id};
+
+                                $.ajax({
+                                    "dataType" : "html",
+                                    "type"       : "GET",
+                                    "url"        : "membership-cards-get-desc",
+                                    "data" : _data,
+                                    "beforeSend" : function(){ 
+                                    },
+                                    "success"    : function(htmlresponse){
+
+                                        $('#div_card_desc').html(htmlresponse);
+
+                                    }
+                                });
+
+                                showList('show_desc');                          
                             }
                         }).always(function(){
 

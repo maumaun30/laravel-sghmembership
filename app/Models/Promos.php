@@ -17,7 +17,7 @@ class Promos extends RalfModel
 
                       ];
 
-   	//Relationship with Duration
+
     public function duration()
     {
         return $this->belongsTo(Duration::class, 'duration_id');

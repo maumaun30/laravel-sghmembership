@@ -17,6 +17,27 @@
         <!-- App favicon -->
         <link rel="shortcut icon" href="assets/images/favicon.ico">
 
+        <!-- Pusher -->
+        <script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
+
+        <script>
+            Pusher.logToConsole = true;
+
+            var pusher = new Pusher('592e8fcea3e63db13916', {
+              cluster: 'ap1',   //same as in .env
+              forceTLS: false   //important on localhost
+            });
+
+            var channel = pusher.subscribe('my-channel');
+            channel.bind('my-event', function(data) {
+                // document.querySelector('.s_total_queue').innerText = data.message;
+                document.querySelectorAll('.s_total_queue').forEach(function(el) {
+                    el.innerText = data.message;
+                });
+            });
+
+        </script>
+
         @include('includes.css_files')
     
         <style>
@@ -102,6 +123,12 @@
     </head>
 
     <body>
+
+
+
+
+
+
         <!-- Begin page -->
         <div class="wrapper">
 
@@ -157,7 +184,13 @@
 
                     <ul class="topbar-menu d-flex align-items-center gap-3">
 
-                 
+                        <li class="dropdown notification-list">
+                            <a class="nav-link dropdown-toggle arrow-none show"  href="approval-queue">
+                                <i class="ri-notification-3-line font-22"></i>
+                                <span class="badge bg-success s_total_queue" style="position: relative; top: -15px; left : -6px;" ></span>
+                            </a>
+                        </li>
+
                         <li class="d-none d-sm-inline-block">
                             <div class="nav-link" id="light-dark-mode" data-bs-toggle="tooltip" data-bs-placement="left" title="Theme Mode">
                                 <i class="ri-moon-line font-22"></i>
@@ -254,58 +287,76 @@
                     <!--- Sidemenu -->
                     <ul class="side-nav">
 
-                        <li class="side-nav-title">Navigation</li>
-               
+                        <li class="side-nav-title">Membership <span id="pending-members-count"></span></li>
+
+                        @can('dashboard')
                         <li class="side-nav-item">
                             <a href="dashboard" class="side-nav-link">
                                 <i class="uil-home-alt"></i>
                                 <span> Dashboard </span>
                             </a>
                         </li>
+                        @endcan
 
 
+                        
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarMembers" aria-expanded="true" aria-controls="sidebarMembers" class="side-nav-link">
+                            <a data-bs-toggle="collapse" href="#sidebarMembers" aria-expanded="false" aria-controls="sidebarMembers" class="side-nav-link">
                                 <i class="uil-folder-plus"></i>
+                                <span class="badge bg-danger text-white float-end s_total_queue" style="position: relative; left: -5px;"></span>
                                 <span> Members </span>
                                 <span class="menu-arrow"></span>
                             </a>
 
-                            <div class="collapse show" id="sidebarMembers" style="">
+                            <div class="collapse " id="sidebarMembers" style="">
+                                @canany(['new-member', 'approval-queue', 'member-directory'])
                                 <ul class="side-nav-second-level">
-
+                                    @can('new-member')
                                     <li>
                                         <a href="new-member">New Member</a>
                                     </li>
+                                    @endcan
+                                    @can('approval-queue')
                                     <li>
-                                        <a href="approval-queue">Approval Queue</a>
+                                        <a href="approval-queue">Approval Queue<span class="badge rounded-pill bg-light text-dark font-10 float-end s_total_queue"></span></a> 
                                     </li>
+                                    @endcan
+                                    @can('member-directory')
                                     <li>
                                         <a href="member-directory">Member Directory</a>
                                     </li>
+                                    @endcan
 
                                 </ul>
+                                @endcanany
+                                @canany(['new-member', 'approval-queue', 'member-directory'])
                                 <ul class="side-nav-second-level">
                                     <li class="side-nav-item">
-                                        <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="true" aria-controls="sidebarSecondLevel" class="">
+                                        <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="false" aria-controls="sidebarSecondLevel" class="">
                                             <span> Memberships </span>
                                             <span class="menu-arrow"></span>
                                         </a>
                                         <div class="collapse show" id="sidebarSecondLevel" style="">
                                             <ul class="side-nav-third-level">
+                                                @can('active-membership')
                                                 <li>
                                                     <a href="active-membership">Active</a>
                                                 </li>
+                                                @endcan
+                                                @can('expired-membership')
                                                 <li>
                                                     <a href="expired-membership">Expired</a>
                                                 </li>
+                                                @endcan
                                             </ul>
                                         </div>
                                     </li>
                                 </ul>
+                                @endcanany
                             </div>
                         </li>
-
+                        
+                        @canany(['membership-cards', 'privilege-types'])
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarMembership" aria-expanded="false" aria-controls="sidebarMembership" class="side-nav-link">
                                 <i class="uil-atm-card"></i>
@@ -315,18 +366,23 @@
                             </a>
                             <div class="collapse" id="sidebarMembership">
                                 <ul class="side-nav-second-level">
-
-                                    <li>
-                                        <a href="privilege-types">Privilege Types</a>
-                                    </li>
+                                    @can('membership-cards')
                                     <li>
                                         <a href="membership-cards">Cards</a>
                                     </li>
+                                    @endcan
+                                    @can('privilege-types')
+                                    <li>
+                                        <a href="privilege-types">Privilege Types</a>
+                                    </li>
+                                    @endcan
 
                                 </ul>
                             </div>
                         </li>
+                        @endcanany
 
+                        @canany(['rewards', 'referrals'])
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarReferral" aria-expanded="false" aria-controls="sidebarReferral" class="side-nav-link">
                                 <i class="uil-book-reader"></i>
@@ -336,16 +392,22 @@
                             </a>
                             <div class="collapse" id="sidebarReferral">
                                 <ul class="side-nav-second-level">
+                                    @can('rewards')
                                     <li>
                                         <a href="rewards">Rewards</a>
                                     </li>
+                                    @endcan
+                                    @can('referrals')
                                     <li>
                                         <a href="referrals">Referrals</a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </div>
                         </li>
+                        @endcanany
 
+                        @canany(['sales-report', 'referral-report'])
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarReports" aria-expanded="false" aria-controls="sidebarReports" class="side-nav-link">
                                 <i class="uil-print"></i>
@@ -355,15 +417,76 @@
                             </a>
                             <div class="collapse" id="sidebarReports">
                                 <ul class="side-nav-second-level">
-
+                                    @can('sales-report')
                                     <li>
                                         <a href="sales-report">Sales Report</a>
                                     </li>
-
+                                    @endcan
+                                    @can('referral-report')
+                                    <li>
+                                        <a href="referral-report">Referral Report</a>
+                                    </li>
+                                    @endcan
 
                                 </ul>
                             </div>
                         </li>
+                        @endcanany
+
+                        @canany(['roles'])
+                        <li class="side-nav-item">
+                            <a href="#" class="side-nav-link">
+                                <i class="uil-envelope"></i>
+                                <span> Email Blast </span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="#" class="side-nav-link">
+                                <i class="uil-picture"></i>
+                                <span> Promotions </span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="#" class="side-nav-link">
+                                <i class="uil-building"></i>
+                                <span> Departments </span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="#" class="side-nav-link">
+                                <i class="uil uil-question-circle"></i>
+                                <span> FAQs </span>
+                            </a>
+                        </li>
+                        @endcan
+
+                        @can('roles')
+                        <li class="side-nav-title">Booking</li>
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebarBooking" aria-expanded="false" aria-controls="sidebarBooking" class="side-nav-link">
+                                <i class="uil-bed-double"></i>
+                                <span> Rooms </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebarBooking">
+                                <ul class="side-nav-second-level">
+                              
+                                    <li>
+                                        <a href="#">Amenities</a>
+                                    </li>
+
+                                    <li>
+                                        <a href="#">Types</a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </li>
+                        @endcan
+
+
+                        @canany(['roles', 'users'])
+                        <li class="side-nav-title">Admin</li>
 
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarAdmin" aria-expanded="false" aria-controls="sidebarAdmin" class="side-nav-link">
@@ -374,15 +497,41 @@
                             </a>
                             <div class="collapse" id="sidebarAdmin">
                                 <ul class="side-nav-second-level">
+                                    @can('roles')
                                     <li>
                                         <a href="roles">Roles and Permissions</a>
                                     </li>
+                                    @endcan
+                                    @can('users')
                                     <li>
                                         <a href="users">Users</a>
+                                    </li>
+                                    @endcan
+                                </ul>
+                            </div>
+                        </li>
+                        @endcanany
+
+                        @canany(['roles'])
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebarLogs" aria-expanded="false" aria-controls="sidebarLogs" class="side-nav-link">
+                                <i class="uil-file-alt"></i>
+                                <span class=" "></span>
+                                <span> Logs </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebarLogs">
+                                <ul class="side-nav-second-level">
+                                    <li>
+                                        <a href="system-logs">System Logs</a>
+                                    </li>
+                                    <li>
+                                        <a href="transaction-logs">Transaction Logs</a>
                                     </li>
                                 </ul>
                             </div>
                         </li>
+                        @endcanany
                     </ul>
                     <!--- End Sidemenu -->
 
@@ -430,68 +579,46 @@
         
         @include('includes.js_files')
         
-        
-        @can('active-members-create')
-            <script>
-                $( document ).ready(function() {
+    
+        <script>
+            let idleTime = 0;
+            const idleLimit = 60; // in minutes
 
-                    //$('.btn_add_member').css('display', 'block');
+            // Reset timer on user activity
+            window.onload = resetTimer;
+            window.onmousemove = resetTimer;
+            window.onmousedown = resetTimer;
+            window.ontouchstart = resetTimer;
+            window.onclick = resetTimer;
+            window.onkeypress = resetTimer;
+            window.addEventListener('scroll', resetTimer, true);
+
+            function timerIncrement() {
+                idleTime++;
+                if (idleTime >= idleLimit) { // 15 minutes
+                    logoutUser();
+                }
+            }
+
+            function resetTimer() {
+                idleTime = 0;
+            }
+
+            function logoutUser() {
+                fetch("{{ route('logout') }}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                        "Content-Type": "application/json",
+                    },
+                }).then(() => {
+                    window.location.href = "{{ route('login') }}";
                 });
-                
-            </script>
-        @endcan
-        
-        @can('active-members-addpromo')
-            <script>
-                $( document ).ready(function() {
-                    
-                        setTimeout(function(){
-                                   // $('.btn_addpromo').css('display', 'block');
-                        },1500);
-                    
-                });
-                
-            </script>
-        @endcan
-        
+            }
 
-        
-
-
-        
-
-        
-        
-        
-        
-        @can('partners-create')
-            <script>
-                $( document ).ready(function() {
-
-                    $('.btn_add_member_by_partner').css('display', 'block');
-                    
-                });
-                
-            </script>
-        @endcan
-        
-        
-        
-        @can('for-approval-members-lists')
-            <script>
-                $( document ).ready(function() {
-
-                    
-                    setTimeout(function(){
-                        $('.private').css('display', 'block');
-                    },1000);
-                    
-                    
-                });
-                
-            </script>
-        
-        @endcan
+            // Check every minute
+            setInterval(timerIncrement, 60000);
+        </script>
 
 
     </body>

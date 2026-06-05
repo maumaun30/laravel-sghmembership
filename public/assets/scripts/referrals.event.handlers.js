@@ -53,7 +53,7 @@
 
             var bindEventHandlers = (function(){
 
-                //Filter search on print report
+          
                 $('#btn_refresh').click(function(){
 
                     var keyword = $('#keyword').val();
@@ -125,7 +125,7 @@
                         createReferral().done(function(response){
                             showNotification(response);
                             if(response.stat == 'success'){
-                                //dt.row.add(response.row_added).draw();
+ 
 
                                 var qrId = "qrcode_" + response.row_added.id;
 
@@ -153,7 +153,7 @@
                                     response.row_added.referral_lname
                                 ]).draw();
 
-                                // After row is added, generate QR code for that row
+
                                 new QRCode(document.getElementById(qrId), {
                                     text: 'https://app.sghmembership.com/referral/' + response.row_added.referral_code,
                                     width: 150,
@@ -175,7 +175,7 @@
                         updateReferral().done(function(response){
                             showNotification(response);
                             if(response.stat == 'success'){
-                                //dt.row(_selectRowObj).data(response.row_updated).draw();
+        
 
                                 var qrId = "qrcode_" + response.row_updated.id;
 
@@ -203,7 +203,7 @@
                                     response.row_updated.referral_lname
                                 ]).draw();
 
-                                // After row is added, generate QR code for that row
+
                                 new QRCode(document.getElementById(qrId), {
                                     text: 'https://app.sghmembership.com/referral/' + response.row_updated.referral_code,
                                     width: 150,
@@ -351,7 +351,7 @@
                             value.referral_lname
                         ]).draw();
 
-                        // After row is added, generate QR code for that row
+
                         new QRCode(document.getElementById(qrId), {
                             text: 'https://app.sghmembership.com/referral/' + value.referral_code,
                             width: 150,

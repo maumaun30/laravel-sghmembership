@@ -11,6 +11,7 @@ use App\Models\RedeemRewards;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use App\Helper\MyHelper;
 
 class ViewReferralController extends Controller{ 
 
@@ -55,7 +56,9 @@ class ViewReferralController extends Controller{
             }
         ])->find($decryptedReferralId);
 
-        $allmembers = $referral->addedMembers;
+        //$allmembers = $referral->addedMembers;
+
+        $allmembers = $referral->addedMembers->where('member_status_id', 1);
 
         // group promos by month (Y-m)
         $monthlySummary = $allmembers->flatMap->promos
@@ -81,7 +84,9 @@ class ViewReferralController extends Controller{
                                             ->get();
 
 
-
+        //LOGS
+        MyHelper::log_activity('viewed referral information', 'Referral Information Panel');
+                                            
         return view('pages.referral.view',$this->params);
 
     }
@@ -110,14 +115,14 @@ class ViewReferralController extends Controller{
                     ]);
                 }
 
-                // generate unique name
+
                 $serverFileName = uniqid('', true) . '.' . $extension;
                 $filePath = $directory . $serverFileName;
 
-                // move file
+
                 $file->move(public_path($directory), $serverFileName);
 
-                // build HTML (like PHP version)
+
                 $responseHtml .= '
                     <tr>
                         <td style="padding-bottom:10px;">
@@ -184,37 +189,62 @@ class ViewReferralController extends Controller{
 
     public function create_redeem(Request $request)
     {
-        $image = new Gcimages;
-        $redeem = new RedeemRewards;
 
-        $str = explode("#", $request->redeem); //_memberReferralRewardTotalpts
-        
-        $redeem->referral_id = $str[0];
-        $redeem->redeem_reward_id = $str[1];
-        $redeem->redeem_total_points = $str[2];
-        $redeem->date_redeemed = \Carbon\Carbon::now()->format('Y-m-d H:i:s');
-        $redeem->serial_no = $request->serial_no;
-        $redeem->request_form = 'new-feature';
+        $request->validate([
+            'serial_no' => 'required|string',
+        ],
+        ['serial_no.required' => 'The serial no. is required.']);
 
-        $redeem->save();
+        DB::beginTransaction();
 
-        // insert privilege images
-        if ($request->filled('items_images')) {
-            $imgs   = $request->items_images;//explode(',', $request->items_images);
+        try {
+            $image = new Gcimages;
+            $redeem = new RedeemRewards;
 
-            foreach ($imgs as  $img) {
-                $image->create([
-                    'gc_id'    => $redeem->id,
-                    'gc_image'  => $img,
-                ]);
+            $str = explode("#", $request->redeem); //_memberReferralRewardTotalpts
+            
+            $redeem->referral_id = $str[0];
+            $redeem->redeem_reward_id = $str[1];
+            $redeem->redeem_total_points = $str[2];
+            $redeem->date_redeemed = \Carbon\Carbon::now()->format('Y-m-d H:i:s');
+            $redeem->serial_no = $request->serial_no;
+            $redeem->request_form = 'new-feature';
+
+            $redeem->save();
+
+            // insert privilege images
+            if ($request->filled('items_images')) {
+                $imgs   = $request->items_images;//explode(',', $request->items_images);
+
+                foreach ($imgs as  $img) {
+                    $image->create([
+                        'gc_id'    => $redeem->id,
+                        'gc_image'  => $img,
+                    ]);
+                }
             }
-        }
 
-        return [
-            'referral_id' => Crypt::encrypt($str[0]),
-            'stat'      => 'success',
-            'msg'       => 'The reward has been successfully claimed.',
-        ];
+            //LOGS
+            $refInfo = Referrals::where('id', $str[0])->first();
+            $rewardInfo = Rewards::where('id', $str[1])->first();
+
+            $content = 'Referral\'s name : '. $refInfo->referral_fname.' '.$refInfo->referral_lname.' <br>Reward : '.$rewardInfo->reward.' <br>Redeem Points : '.$str[2].' <br>GC Serial No : '.$request->serial_no;
+
+            MyHelper::log_activity('processed a referral reward claim.', $content);
+
+            DB::commit();
+
+            return [
+                'referral_id' => Crypt::encrypt($str[0]),
+                'stat'      => 'success',
+                'msg'       => 'The reward has been successfully claimed.',
+            ];
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return ['stat' => 'error', 'msg' => 'Failed to create member. '.$e->getMessage()];
+        }
+   
     }
 
     public function update_redeem(Request $request)
@@ -244,6 +274,15 @@ class ViewReferralController extends Controller{
         }
 
         $getReferralInfo = RedeemRewards::where('id', $request->redeem_id)->first();
+
+
+         //LOGS
+        $refInfo = Referrals::where('id', $getReferralInfo->referral_id)->first();
+        $rewardInfo = Rewards::where('id', $getReferralInfo->redeem_reward_id)->first();
+
+        $content = 'Referral\'s name : '. $refInfo->referral_fname.' '.$refInfo->referral_lname.' <br>Reward : '.$rewardInfo->reward.' <br>Redeem Points : '.$getReferralInfo->redeem_total_points.' <br>GC Serial No : '.$request->serial_no;
+
+        MyHelper::log_activity('updated and uploaded the request form.', $content);
 
         return [
             'referral_id' => Crypt::encrypt($getReferralInfo->referral_id),

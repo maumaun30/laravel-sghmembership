@@ -68,6 +68,19 @@ class UserController extends Controller{
 
     public function create(Request $request, User $user){
 
+        $request->validate([
+            'roles' => 'required|integer',
+            'user_fname' => 'required|string',
+            'user_lname' => 'required|string',
+            'department_id' => 'required|integer',
+        ],
+        [
+            'roles.required' => 'The role field is required.',
+            'user_fname.required' => 'The first name field is required.',
+            'user_lname.required' => 'The last name is required.',
+            'department_id.required' => 'The department field is required.',
+        ]);
+
         $user->user_fname = $request->user_fname;
         $user->user_lname = $request->user_lname;
         $user->user_email = $request->user_email;
@@ -120,11 +133,22 @@ class UserController extends Controller{
         $request->validate([
             'user_name' => [
                 'required',
-                Rule::unique('users') // make sure table name matches DB
+                Rule::unique('users') 
                     ->where(fn ($query) => $query->where('user_name', $request->user_name))
-                    ->ignore($request->user_id, 'id') // ignore by primary key
+                    ->ignore($request->user_id, 'id') 
             ],
+            'roles' => 'required|integer',
+            'user_fname' => 'required|string',
+            'user_lname' => 'required|string',
+            'department_id' => 'required|integer',
 
+        ],
+        [
+            'user_name.required' => 'The username field is required.',
+            'roles.required' => 'The role field is required.',
+            'user_fname.required' => 'The first name field is required.',
+            'user_lname.required' => 'The last name is required.',
+            'department_id.required' => 'The department field is required.',
         ]);
 
         $id = $request->user_id;

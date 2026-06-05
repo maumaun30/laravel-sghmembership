@@ -67,7 +67,9 @@
         <script src="assets/vendor/flatpickr/flatpickr.min.js?ver=1.0.0"></script>
 
 
-        <script src="https://momentjs.com/downloads/moment.min.js?ver=1.0.0"></script>
+        <script src="assets/plugins/moments/moment.min.js?ver=1.0.0"></script>
 
 
         {!! $script ?? '' !!}
+
+        <script src="assets/scripts/global.event.handlers.js?ver=1.0.0"></script>

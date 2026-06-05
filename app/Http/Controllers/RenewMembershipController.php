@@ -14,6 +14,9 @@ use App\Models\ListsOfPrivileges;
 use App\Models\Memberslop;
 use App\Models\ListsOfPrivilegesImage;
 use App\Models\Memberslopimages;
+use App\Models\ReferralPoint;
+use App\Models\CardPoints;
+use App\Models\Referrals;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -33,9 +36,6 @@ class RenewMembershipController extends Controller
             abort(403, 'Invalid or tampered URL.');
         }
 
-
-        
-
         $this->params['script'] = '<script src="assets/scripts/renewmembership.event.handlers.js?ver=1.0.0"></script>';
 
         $this->params['cards'] = Promos::active()
@@ -54,7 +54,7 @@ class RenewMembershipController extends Controller
 
         $this->params['member_promo_id'] = $request->m;
         $this->params['old_member_promo_id'] = $decryptedMemberPromoId;
-        $this->params['new_member_promo_id'] = $getInfo->id ?? $decryptedMemberPromoId; //Null coalescing operator
+        $this->params['new_member_promo_id'] = $getInfo->id ?? $decryptedMemberPromoId; 
         $this->params['encrypted_new_member_promo_id'] = Crypt::encrypt($getInfo->id ?? $decryptedMemberPromoId);
 
         $this->params['info'] = DB::table('members_promo as a')
@@ -73,17 +73,29 @@ class RenewMembershipController extends Controller
                                         'b.member_email',
                                         'b.member_contactno',
                                         'b.member_username',
-                                        'b.is_password_changed'
+                                        'b.is_password_changed',
+                                        'b.added_by_referral_id',
+                                        'c.referral_code'
                                     )
                                     ->join('members as b', 'a.member_id', '=', 'b.id')
+                                    ->leftJoin('referrals as c', 'b.added_by_referral_id', '=', 'c.id')
                                     ->where('a.id', $getInfo->id ?? $decryptedMemberPromoId) //member_promo_id
                                     ->get()
                                     ->map(function ($item) {
-                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); // add new field
+                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id);
                                         return $item;
                                     });
 
+        //LOGS
+        $memPromo = MembersPromo::with('member')
+                    ->where('id', $decryptedMemberPromoId)
+                    ->orderBy('id', 'desc')
+                    ->first();
 
+        $content = 'Member\'s name : '. $memPromo->member->member_fname.' '.$memPromo->member->member_lname.' <br>Card Account Number : '.$memPromo->member->account_no;
+
+        MyHelper::log_activity('viewed renew membership', $content);
+                                   
         return view('pages.membership.renew',$this->params);
     }
 
@@ -91,13 +103,13 @@ class RenewMembershipController extends Controller
     {
         //Validate input
         $request->validate([
-            'member_email' => [
+            /*'member_email' => [
                 'required',
                 'email',
                 Rule::unique('members', 'member_email')
                     ->where(fn ($q) => $q->where('is_active', true)
                                         ->where('is_deleted', false)),
-            ],
+            ],*/
             'member_fname'    => 'required',
             'member_lname'    => 'required',
             'member_email'    => 'required',
@@ -132,7 +144,7 @@ class RenewMembershipController extends Controller
                 if ($request->memberpassword !== $request->c_memberpassword) {
                     return ['stat' => 'error', 'msg' => 'Password does not match'];
                 }
-                $update['member_pword']    = sha1($request->memberpassword);
+                $update['password']    = bcrypt($request->memberpassword);
                 $update['member_password'] = $request->memberpassword;
             }
 
@@ -140,11 +152,34 @@ class RenewMembershipController extends Controller
             $member::where('id', $request->member_id)->update($update);
             $memberId = $request->member_id;
 
+            /*
+            $getMember = Members::select('id', 'added_by_referral_id')
+                ->where('id', $memberId)
+                ->first();
+
+            $cardpoints = CardPoints::where('promo_id', $request->card_id)->where('description', 'Employee')->first();
+
+
+            $refpts = new ReferralPoint;
+            $refpts->referral_id = $getMember->added_by_referral_id;
+            $refpts->member_id = $memberId;
+            $refpts->promo_id = $request->card_id;
+            $refpts->points = $cardpoints->points;
+            $refpts->save();*/
+
+
             //Attach promo + privileges
             $encryptedMemberPromoId = $this->assignPromoToMember($memberId, $request->card_id);
 
             //Log activity
-            $this->logAction(Auth::id(), $memberId, "added a new member");
+            //$this->logAction(Auth::id(), $memberId, "added a new member");
+
+            //LOGS
+            $memInfo = Members::where('id', $request->member_id)->first();
+
+            $content = 'Member\'s name : '. $memInfo->member_fname.' '.$memInfo->member_lname.'<br> Status : Pending';
+
+            MyHelper::log_activity('prepared to renew an expired membership', $content);
 
             DB::commit();
 
@@ -186,7 +221,7 @@ class RenewMembershipController extends Controller
             'member_promo_code'   => $promo->promo_code,
             'member_promo_amount' => $promo->promo_amount,
             'member_duration_id'  => $promo->duration_id,
-            'member_promo_image'  => $promo->promo_image,
+            'member_promo_image'  => $promo->promo_image
         ]);
 
         $memberPromoId = $memberPromo->id;

@@ -90,9 +90,10 @@
                                         <th style="width: 5%;"></th>
                                         <th style="width: 10%;">Account No</th>
                                         <th style="width: 20%;">Name</th>
-                                        <th style="width: 20%;">Card</th>
+                                        <th style="width: 10%;">Card</th>
                                         <th style="width: 10%;">Receipt</th>
                                         <th style="width: 10%;">Remarks</th>
+                                        <th style="width: 20%;">Total Earned Points</th>
                                         <th style="width: 10%;">Action</th>
                                     </tr>
                                 </thead>

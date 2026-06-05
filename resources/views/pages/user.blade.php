@@ -63,7 +63,7 @@
                         <form id="frm_user">
 
                             <div class="mb-3">
-                                <label for="roles" class="form-label">Role</label>
+                                <label for="roles" class="form-label">Role<span style="color : red;">*</span></label>
                                 <select class="form-control validate[required]" id="roles" name="roles">
                                     <option value="">- Select Role -</option>
                                     
@@ -96,13 +96,13 @@
                             <div class="update_user"><hr></div>
 
                             <div class="mb-3">
-                                <label for="user_fname" class="form-label">First Name</label>
+                                <label for="user_fname" class="form-label">First Name<span style="color : red;">*</span></label>
                                 <input type="text" class="form-control validate[required]" id="user_fname" name="user_fname" placeholder="">
                                 <div class="invalid-feedback" id="error-user_fname"></div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="user_lname" class="form-label">Last Name</label>
+                                <label for="user_lname" class="form-label">Last Name<span style="color : red;">*</span></label>
                                 <input type="text" class="form-control validate[required]" id="user_lname" name="user_lname" placeholder="">
                                 <div class="invalid-feedback" id="error-user_lname"></div>
                             </div>
@@ -113,7 +113,7 @@
                             </div>
                         
                             <div class="mb-3">
-                                <label for="department_id" class="form-label">Department</label>
+                                <label for="department_id" class="form-label">Department<span style="color : red;">*</span></label>
                                 <select class="form-control " id="department_id" name="department_id">
                                     <option value="">- Select Department -</option>
                      
@@ -122,6 +122,7 @@
                                     @endforeach                                      
                          
                                 </select>
+                                <div class="invalid-feedback" id="error-department_id"></div>
                             </div>
 
                             <div class="mb-3">

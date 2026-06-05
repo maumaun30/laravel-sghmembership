@@ -64,7 +64,7 @@
 
                     var data = new FormData();
                     $.each(_files, function(key, value){
-                        data.append('file_upload_gc_image[]', value); // name must match controller
+                        data.append('file_upload_gc_image[]', value); 
                     });
 
                     $.ajax({
@@ -156,6 +156,8 @@
                     $('#tbl_preview').show();
 
 
+
+
                     var personalTabLink = $('a[href="#redeemreward"]')[0];
 
                     var tab = new bootstrap.Tab(personalTabLink);
@@ -167,13 +169,41 @@
 
                     $('#serial_no').val($(this).data('serial'));
 
+                    //$(this).data('requestimg')
+
                     $("#tbl_preview tbody").html('');
-                    getGCImages().done(function(htmlImage){
 
-                      $("#tbl_preview tbody").html(htmlImage);
-                      return false;
+                    html = '';
 
-                    }); 
+                    if($(this).data('requestimg') == 'new-feature'){
+
+                        
+                        getGCImages().done(function(htmlImage){
+
+                          $("#tbl_preview tbody").html(htmlImage);
+                          return false;
+
+                        }); 
+
+                    }else{
+
+                        html = `<tr>
+                            <td style="padding-bottom:10px;">
+                                <img class="gc_image" style="height:150px;width:180px;" src="` + $(this).data('requestimg') + `">
+                            </td>
+                            <td style="padding-bottom:10px;">
+                                <button type="button" style="margin-left:70px;" id="btn_remove_photo" 
+                                    class="btn btn-default ladda-button btn_remove_photox asdfsss" 
+                                    data-style="expand-left" data-spinner-color="white" data-size="l">
+                                    Remove Photo
+                                </button>
+                            </td>
+                        </tr>`;
+
+                        $("#tbl_preview tbody").html(html);
+                    }
+
+                        
 
                 });
 

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Promos;
 use App\Models\TypeOfPrivilege;
 use Illuminate\Validation\Rule;
+use App\Helper\MyHelper;
 
 class PrivilegeTypeController extends Controller
 {
@@ -17,6 +18,9 @@ class PrivilegeTypeController extends Controller
         $this->params['cards'] = Promos::active()
                                         ->with('duration:id,duration')
                                         ->get(['id', 'promo_code', 'promo_amount', 'promo_image', 'is_status', 'duration_id']);
+
+        //LOGS
+        MyHelper::log_activity('viewed privilege types', 'Privilege Types Panel');
 
         return view('pages.privilegetypes',$this->params);
     }
@@ -157,6 +161,11 @@ class PrivilegeTypeController extends Controller
         $response['stat'] = 'success';
         $response['msg'] = 'The privilege type has been successfully created!';
 
+        //LOGS
+        $card = Promos::where('id', $request->promo_id)->first();
+
+        MyHelper::log_activity('added a new privilege type', 'Membership Card : '.$card->promo_code.' <br> Type : '.$request->type_of_privilege);
+
         return $response;
     }
 
@@ -213,6 +222,11 @@ class PrivilegeTypeController extends Controller
         $response['stat']        = 'success';
         $response['msg']         = 'The privilege type has been successfully updated!';
 
+        //LOGS
+        $card = Promos::where('id', $request->promo_id)->first();
+
+        MyHelper::log_activity('updated a privilege type', 'Membership Card : '.$card->promo_code.' <br> Type : '.$request->type_of_privilege);
+
         return $response;
     }
 
@@ -225,6 +239,12 @@ class PrivilegeTypeController extends Controller
         ];
 
         $top::where('id', $request->type_id)->update($update);
+
+        //LOGS
+        $type = TypeOfPrivilege::where('id', $request->type_id)->first();
+        $card = Promos::where('id', $type->promo_id)->first();
+
+        MyHelper::log_activity('removed a privilege type', 'Membership Card : '.$card->promo_code.' <br> Type : '.$type->type_of_privilege);
 
         return response()->json([
             'title' => 'Deleted!',

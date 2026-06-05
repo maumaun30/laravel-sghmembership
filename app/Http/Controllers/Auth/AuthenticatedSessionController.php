@@ -28,6 +28,26 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        /************************************* LOGS *****************************************************/
+        $syslogs = new \App\Models\Logs;
+        $user_id = auth()->id();
+
+
+        $user = \App\Models\User::find($user_id);
+        $user_flname = $user->user_fname . ' ' . $user->user_lname;
+
+        $content = 'Logged-In <br> IP Address : ' . $request->getClientIp()
+            . '<br> Browser : ' . $request->header('User-Agent');
+
+        $syslogs->user_id = $user_id;
+        $syslogs->date_created = now();
+        $syslogs->logs = $user_flname . " logged-in";
+        $syslogs->content_logs = $content;
+
+        $syslogs->save();
+        /**************************************** LOGS **************************************************/
+
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

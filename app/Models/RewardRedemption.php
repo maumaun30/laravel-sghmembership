@@ -16,7 +16,7 @@ class RewardRedemption extends RalfModel
                           'referral_id', 'redeem_reward_id', 'redeem_total_points', 'amount', 'date_redeemed', 'serial_no', 'request_form', 'is_deleted'
                           ];
 
-    // Belongs to referral
+
     public function referral()
     {
         return $this->belongsTo(Referrals::class, 'referral_id');
@@ -30,8 +30,8 @@ class RewardRedemption extends RalfModel
 
     public function gcImages()
     {
-       // link gc_images.gc_id to reward_redeemption.id
-        return $this->hasMany(GcImages::class, 'gc_id', 'id');
+       
+        return $this->hasMany(Gcimages::class, 'gc_id', 'id');
     }   
 
 

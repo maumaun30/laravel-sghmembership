@@ -167,6 +167,8 @@
                     var data       = dt.row(_selectRowObj).data();
                     _selectedID    = data.id;
 
+                    $('.form-control').removeClass('is-invalid');
+                    $('.invalid-feedback').text('');
 
                     $('input,textarea,select').each(function(){
                         var _elem=$(this);
@@ -207,6 +209,9 @@
                                     dt.row.add(response.row_added).draw();
                                     $('#frm_role')[0].reset();
                                     showList('show_table');
+
+                                    $('.form-control').removeClass('is-invalid');
+                                    $('.invalid-feedback').text('');
                                 }
                             }).always(function(){
 
@@ -222,7 +227,10 @@
                                 if(response.stat == 'success'){
                                     dt.row(_selectRowObj).data(response.row_updated).draw();
                                     $('#frm_role')[0].reset();
-                                    showList('show_table');                            
+                                    showList('show_table');  
+
+                                    $('.form-control').removeClass('is-invalid');
+                                    $('.invalid-feedback').text('');                          
                                 }
                             }).always(function(){
 

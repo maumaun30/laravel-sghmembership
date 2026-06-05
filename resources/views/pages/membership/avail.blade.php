@@ -51,7 +51,62 @@
         6 => 'once a day per outlet',
     ];
 @endphp
-
+<style>
+.box {
+  position: relative;
+  background: #ffffff;
+  width: 100%;
+}
+.box-header {
+  color: #444;
+  display: block;
+  padding: 10px;
+  position: relative;
+  margin-bottom: 10px;
+}
+.box-tools {
+  position: absolute;
+  right: 10px;
+  top: 5px;
+}
+.dropzone-wrapper {
+  border: 2px dashed #91b0b3;
+  color: #92b0b3;
+  position: relative;
+  height: 150px;
+}
+.dropzone-desc {
+  position: absolute;
+  margin: 0 auto;
+  left: 0;
+  right: 0;
+  text-align: center;
+  width: 40%;
+  top: 60px;
+  font-size: 16px;
+}
+.dropzone,
+.dropzone:focus {
+  position: absolute;
+  outline: none !important;
+  width: 100%;
+  height: 150px;
+  cursor: pointer;
+  opacity: 0;
+}
+.dropzone-wrapper:hover,
+.dropzone-wrapper.dragover {
+  background: #ecf0f5;
+}
+.preview-zone {
+  text-align: center;
+}
+.preview-zone .box {
+  box-shadow: none;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+</style>
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -65,7 +120,13 @@
                         <h4 class="m-0 d-print-none">Account Number : {{ $memberInfo->memberPromo->member->account_no }}</h4>
                         <p class="text-muted mt-2">Name : {{ $memberInfo->memberPromo->member->member_fname }} {{ $memberInfo->memberPromo->member->member_lname }}</p>
                         <p class="text-muted">Membership Card : {{ $memberInfo->memberPromo->member_promo_code }}</p>
-                        <p class="text-muted">Amount : ₱ {{ number_format($memberInfo->memberPromo->member_promo_amount,2) }}</p>
+                        @if($memberInfo->memberPromo->id == 2114 || $memberInfo->memberPromo->id == 2115 || $memberInfo->memberPromo->id == 2116)
+                           <p class="text-muted">Amount : ₱ 4,888.00</p> 
+                        @else
+                           <p class="text-muted">Amount : ₱ {{ number_format($memberInfo->memberPromo->member_promo_amount,2) }}</p> 
+                        @endif
+                        
+                        
                         <p class="text-muted">Registration Date : {{ Carbon::parse($memberInfo->memberPromo->date_reg)->format('F d, Y') }}</p>
                         <p class="text-muted">Expiration Date : {{ Carbon::parse($memberInfo->memberPromo->date_exp)->format('F d, Y') }}</p>
                     </div>
@@ -85,6 +146,7 @@
                                 <th style="width: 50px;">Privilege</th>
                                 <th style="width: 10px;">Number of Usage</th>
                                 <th style="width: 10px;">Date Claimed</th>
+                                <th style="width: 10px;">Remarks</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -159,7 +221,7 @@
                                         </td>
 
                                         <td style="width: 10px; {{ privilegeStyle($item->id, $once, $unli, $limited, $onceaday, $onceadayperoutlet, $onceperoutlet) }}">
-                                            <img src="{{ $item->coverMemberImage->member_privilege_photo }}" style="width: 50px; height : 50px;">
+                                            <img src="{{ $item->coverMemberImage->member_privilege_photo ?? 'assets/images/default/no_available_image.jpg' }}" style="width: 50px; height : 50px;">
                                         </td>
 
                                         <td style="width: 50px; {{ privilegeStyle($item->id, $once, $unli, $limited, $onceaday, $onceadayperoutlet, $onceperoutlet) }}">
@@ -177,7 +239,7 @@
                                             $chunkSize = 5;
                                         @endphp
                                         
-                                        <td style="width: 10px;{{ privilegeStyle($item->id, $once, $unli, $limited, $onceaday, $onceadayperoutlet, $onceperoutlet) }}">
+                                        <td  style="width: 10px;{{ privilegeStyle($item->id, $once, $unli, $limited, $onceaday, $onceadayperoutlet, $onceperoutlet) }}">
                                             @foreach($entries->chunk($chunkSize) as $chunkIndex => $chunk)
                                                 <div class="claim-chunk {{ $chunkIndex > 0 ? 'd-none' : '' }}" data-chunk="{{ $chunkIndex }}">
                                                     @foreach($chunk as $claim)
@@ -194,7 +256,25 @@
                                                 <a href="javascript:void(0);" class="toggle-chunks text-primary fw-semibold" data-current="0">See More</a>
                                             @endif
                                         </td>
-                                    </tr>
+                                        <td style="width: 10px;{{ privilegeStyle($item->id, $once, $unli, $limited, $onceaday, $onceadayperoutlet, $onceperoutlet) }}">
+                                            @foreach($entries->chunk($chunkSize) as $chunkIndex => $chunk)
+                                                <div class="claim-chunk {{ $chunkIndex > 0 ? 'd-none' : '' }}" data-chunk="{{ $chunkIndex }}">
+                                                    @foreach($chunk as $claimpts)
+                                                        <div class="claim-entry">
+                                                            <span style="font-weight:600;">Earned Points : {{ $claimpts->points_earned }}</span><br>
+                                                            Total Amount: {{ number_format($claimpts->total_amount,2) }}<br>
+                                                            Receipt : <a href="view-receipt?claimed_id={{ $claimpts->id }}" target="_blank">{{ $claimpts->receipt_no }}</a>
+                                                            <br><br>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endforeach
+
+                                            @if($entries->count() > $chunkSize)
+                                                <a href="javascript:void(0);" class="toggle-chunks text-primary fw-semibold" data-current="0">See More</a>
+                                            @endif
+                                        </td>
+                                  </tr>
                                 @endif
                             @endforeach
                         </tbody>
@@ -204,7 +284,7 @@
                 {{-- Back Button --}}
                 <div class="d-print-none mt-4">
                     <div class="text-end">
-                        <a href="javascript:void(0);" class="btn btn-info" id="btn_back">Back</a>
+                        <a href="member-directory" class="btn btn-info" >Close</a>
                     </div>
                 </div>
 
@@ -220,7 +300,7 @@
      aria-labelledby="modalPrivilegeLabel" 
      aria-hidden="true">
      
-    <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content shadow-lg rounded-3 border-0">
             
             <!-- Header -->
@@ -240,6 +320,78 @@
                 <div class="p-3 bg-light rounded border">
                     <strong>Privilege:</strong>
                     <p id="p_desc" class="mt-3 mb-0 text-dark fw-semibold"></p>
+                </div>
+
+                <div class="mb-2 mt-3" >
+                    <label for="receipt_no" class="form-label"><span style="color:red;">*</span>Receipt No</label>
+                    <input type="text" class="form-control " id="receipt_no" name="receipt_no"  >  
+
+                    <div class="invalid-feedback" id="error-receipt_no"></div>                             
+                </div>
+
+                <div class="mb-2 mt-3" >
+                    <label for="total_amount" class="form-label"><span style="color:red;">*</span>Total Amount</label>
+                    <input type="text" class="form-control " id="total_amount" name="total_amount"  onkeypress="return isNumberKey(event)">  
+
+                    <div class="invalid-feedback" id="error-total_amount"></div>                             
+                </div>
+
+
+                <form action="" method="POST" enctype="multipart/form-data">
+                    <div class="">
+                      <div class="">
+                        <div class="mb-3 mt-3">
+                        <label for="partner_id" class="form-label">Upload receipt with manager's signature</label>
+                          <div class="form-group">
+                            <label class="control-label"></label>
+                            <div class="preview-zone hidden">
+                              <div class="box box-solid">
+                                <div class="box-header with-border">
+
+                                  <div class="box-tools pull-right">
+
+                                  </div>
+                                </div>
+                                <div class="box-body"></div>
+                              </div>
+                            </div>
+                            <div class="dropzone-wrapper" style="margin-top: -40px;">
+                              <div class="dropzone-desc">
+                                <i class="glyphicon glyphicon-download-alt"></i>
+                                <div>Choose an image file or drag it here.</div>
+                              </div>
+                              <input type="file" id="fileInput"  class=" dropzone" name="file_upload_receipt_image[]" multiple>
+         
+                              <div class="invalid-feedback" id="error-file_upload_receipt_image" style="margin-top : 10rem; display: block;"></div> 
+
+                            </div>
+
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                </form> 
+
+
+
+                <div class="mb-3">
+                    <div  style="padding-bottom: 40px;">
+                        
+                        <table id="tbl_preview">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 100px"></th>
+                                    <th style="min-width: 200px" class=""></th>
+                                    <th style="min-width: 200px"></th>
+ 
+                                </tr>
+                            </thead>
+                            <tbody>
+                            
+                            </tbody>
+                        </table>
+                    </div>                            
                 </div>
             </div>
 

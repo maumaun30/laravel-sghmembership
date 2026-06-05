@@ -67,6 +67,7 @@
                                     <th style="width: 20%;">Name</th>
                                     <th style="width: 20%;">Card</th>
                                     <th style="width: 10%;">Status</th>
+                                    <th style="width: 20%;">Total Earned Points</th>
                                 </tr>
                             </thead>
                             <tbody>

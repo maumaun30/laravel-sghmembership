@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
   
 class RoleController extends Controller{
 
-    public function index(){ //Request $request
+    public function index(){ 
 
         $this->params['script'] = '<script src="assets/scripts/role.event.handlers.js?ver=1.0.0"></script>';
         return view('pages.role',$this->params);
@@ -122,7 +122,6 @@ class RoleController extends Controller{
 
         $role = Role::find($request->role_id);
 
-        //convert string array to integer array 
         $TaxIds=array_map(function ($v) {return (int)$v;},$request->input('permission'));
 
         $role->syncPermissions($TaxIds);

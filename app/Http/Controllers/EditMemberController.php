@@ -14,6 +14,7 @@ use App\Models\ListsOfPrivileges;
 use App\Models\Memberslop;
 use App\Models\ListsOfPrivilegesImage;
 use App\Models\Memberslopimages;
+use App\Models\MembersClaimed;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -65,11 +66,21 @@ class EditMemberController extends Controller
                                     ->where('a.id', $decryptedMemberPromoId)
                                     ->get()
                                     ->map(function ($item) {
-                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); // add new field
+                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); 
                                         return $item;
                                     });
 
+        //LOGS
+        $memPromo = MembersPromo::with('member')
+                    ->where('id', $decryptedMemberPromoId)
+                    ->orderBy('id', 'desc')
+                    ->first();
 
+        $content = 'Member\'s name : '. $memPromo->member->member_fname.' '.$memPromo->member->member_lname;
+
+        MyHelper::log_activity('viewed edit member', $content);
+
+                                   
         return view('pages.member.edit',$this->params);
     }
 
@@ -83,7 +94,7 @@ class EditMemberController extends Controller
                 Rule::unique('members', 'member_email')
                     ->where(fn ($q) => $q->where('is_active', true)
                                         ->where('is_deleted', false))
-                    ->ignore($request->member_id, 'id') // ignore current member
+                    ->ignore($request->member_id, 'id') 
             ],
             'member_fname'   => 'required',
             'member_lname'   => 'required',
@@ -126,7 +137,7 @@ class EditMemberController extends Controller
                 if ($request->memberpassword !== $request->c_memberpassword) {
                     return ['stat' => 'error', 'msg' => 'Password does not match'];
                 }
-                $update['member_pword']    = sha1($request->memberpassword);
+                $update['password']    = bcrypt($request->memberpassword);
                 $update['member_password'] = $request->memberpassword;
             }
 
@@ -137,12 +148,49 @@ class EditMemberController extends Controller
             //Get current promo
             $memberPromoInfo = MembersPromo::find($decryptedMemberPromoId);
 
+            $is_it_new = 'no';
+
             if ($memberPromoInfo && $memberPromoInfo->promo_id != $request->card_id) {
+
+                // Get all privileges under this promo
+                $memberPrivileges = Memberslop::where('member_promo_id', $decryptedMemberPromoId)
+                                    ->pluck('id'); 
+
+                // Check if at least one of those privileges has been claimed
+                $hasClaimed = MembersClaimed::whereIn('member_lop_id', $memberPrivileges)->exists();
+
+                if ($hasClaimed) {
+                    // Already claimed, stop here
+                    return [
+                        'stat' => 'error',
+                        'msg'  => 'This member has already claimed a privilege with this membership card.',
+                    ];
+                }
+
+                // Update promo if different
                 $this->updateMemberPromo($decryptedMemberPromoId, $member_id, $request->card_id);
+
+                $is_it_new = 'yes';
             }
 
+            if($memberPromoInfo->is_paid == false){
+
+                $is_it_new = 'unpaid';
+            }
+
+
             //Log changes
-            $this->logUpdate($member_id);
+            //$this->logUpdate($member_id);
+
+            //LOGS
+            $memPromo = MembersPromo::with('member')
+                        ->where('id', $decryptedMemberPromoId)
+                        ->orderBy('id', 'desc')
+                        ->first();
+
+            $content = 'Member\'s name : '. $memPromo->member->member_fname.' '.$memPromo->member->member_lname;
+
+            MyHelper::log_activity('updated member\'s info', $content);
 
             DB::commit();
 
@@ -150,6 +198,7 @@ class EditMemberController extends Controller
                 'stat'            => 'success',
                 'msg'             => 'The member has been successfully updated.',
                 'member_promo_id' => $request->member_promo_id,
+                'newordonothing'  => $is_it_new,
             ];
 
         } catch (\Exception $e) {
@@ -185,6 +234,14 @@ class EditMemberController extends Controller
             'member_promo_amount' => $promo->promo_amount,
             'member_duration_id'  => $promo->duration_id,
             'member_promo_image'  => $promo->promo_image,
+            'membership_status_id'    => 3, //Pending Payment
+            'date_reg'            => null,
+            'date_exp'            => null,
+            'or_number'           => null,
+            'or_image'            => null,
+            'is_paid'             => false, 
+            'payment_date'        => null,
+            'payment_method'      => null,
         ]);
 
         //Reset related records

@@ -8,7 +8,7 @@ use DB;
 class Roles extends RalfModel
 {
     protected $table = 'roles';
-    protected $primaryKey = 'id'; //role_id
+    protected $primaryKey = 'id'; 
 
     protected $fillable = [
 

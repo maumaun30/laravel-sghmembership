@@ -92,8 +92,8 @@
                             value.is_password_changed == true ? value.account_no : '<b>'+value.account_no+'</b>',
                             value.is_password_changed == true ? value.member_fname+' '+value.member_lname : '<b>'+value.member_fname+' '+value.member_lname+'</b>',
                             value.member_promo_code,
-                            value.is_expired == true ? '<span class="badge bg-danger">Expired</span>' : '<span class="badge bg-success">Active</span>'
-                            
+                            value.is_expired == true ? '<span class="badge bg-danger">Expired</span>' : '<span class="badge bg-success">Active</span>',
+                            value.total_earned_points
                         ]).draw();
 
                     });

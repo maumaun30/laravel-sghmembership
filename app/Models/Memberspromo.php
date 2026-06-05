@@ -12,17 +12,17 @@ class Memberspromo extends RalfModel
 
     protected $fillable = [
 
-                          'member_id', 'promo_id', 'member_promo_code', 'member_promo_image', 'member_promo_amount', 'member_duration_id', 'membership_status_id', 'is_expired', 'date_reg', 'date_exp', 'or_number', 'or_image', 'processed_by_user_id', 'is_paid', 'payment_date', 'payment_method',
+                          'member_id', 'promo_id', 'member_promo_code', 'member_promo_image', 'member_promo_amount', 'member_duration_id', 'membership_status_id', 'is_expired', 'date_reg', 'date_exp', 'or_number', 'or_image', 'processed_by_user_id', 'is_paid', 'payment_date', 'payment_method', 'merchant_reference_id', 'transaction_reference_id','payload'
 
                       ];
     
-    // Relation to Member
+
     public function member()
     {
         return $this->belongsTo(Members::class, 'member_id', 'id');
     }
 
-    // Relation to Promo (if you have a promos table)
+
     public function promo()
     {
         return $this->belongsTo(Promos::class, 'promo_id', 'id');

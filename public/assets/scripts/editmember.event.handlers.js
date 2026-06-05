@@ -90,10 +90,25 @@
                         showNotification(response);
                         if(response.stat == 'success'){
 
-                            setTimeout(function() {
-                                window.location.href = 'edit-view-member?m='+response.member_promo_id;
-                            }, 1000);
-                            
+                            if(response.newordonothing == 'yes'){ //changing of card
+
+                                setTimeout(function() {
+                                    window.location.href = 'edit-view-member?m='+response.member_promo_id;
+                                }, 1000);
+
+                            }else if(response.newordonothing == 'no'){ //nothing happens on card only the member's info updated.
+
+                                setTimeout(function() {
+                                    window.location.href = 'membership?m='+response.member_promo_id;
+                                }, 1000);
+
+                            }else if(response.newordonothing == 'unpaid'){
+
+                                setTimeout(function() {
+                                    window.location.href = 'approval-queue';
+                                }, 1000);
+                            }
+
                         }
                     }).always(function(){
 

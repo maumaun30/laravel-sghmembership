@@ -2,8 +2,9 @@
 namespace App\Helper;
 
 use DateTime;
+use App\Models\Logs;
+use Illuminate\Support\Facades\Auth;
 
-/* $2y$12$xLtv7bLh0j4jbZ8KDMZB.OprHB1npB6L5j/ITR2hwnluUP8lhyal6 */
 class MyHelper
 {
     public static function slug(string $str): string
@@ -125,39 +126,50 @@ class MyHelper
         return $randomString;
     }
 
-    /*function getRandomNumbers(){
-        $fixed = '03';
-        $number = $fixed.mt_rand( 1000000, 9999999);
-        return $number;
-    }*/
 
     public static function getasda(){
 
         $date = '2025-05-31'; // example date
 
-// Convert to timestamp
-$timestamp = strtotime($date);
+        // Convert to timestamp
+        $timestamp = strtotime($date);
 
-// Get day
-$day = date('j', $timestamp); // Day without leading zeros
+        // Get day
+        $day = date('j', $timestamp); // Day without leading zeros
 
-// Determine suffix
-if ($day % 100 >= 11 && $day % 100 <= 13) {
-    $suffix = 'th';
-} else {
-    switch ($day % 10) {
-        case 1:  $suffix = 'st'; break;
-        case 2:  $suffix = 'nd'; break;
-        case 3:  $suffix = 'rd'; break;
-        default: $suffix = 'th'; break;
+        // Determine suffix
+        if ($day % 100 >= 11 && $day % 100 <= 13) {
+            $suffix = 'th';
+        } else {
+            switch ($day % 10) {
+                case 1:  $suffix = 'st'; break;
+                case 2:  $suffix = 'nd'; break;
+                case 3:  $suffix = 'rd'; break;
+                default: $suffix = 'th'; break;
+            }
+        }
+
+        // Combine
+        $dayWithSuffix = $day . $suffix;
+
+        echo "Day: $dayWithSuffix"; // e.g., "31st"
+
     }
-}
 
-// Combine
-$dayWithSuffix = $day . $suffix;
+    public static function log_activity(string $action, ?string $content = null)
+    {
+        $user = Auth::user();
 
-echo "Day: $dayWithSuffix"; // e.g., "31st"
+        $user_flname = $user
+            ? ($user->user_fname . ' ' . $user->user_lname)
+            : 'Guest';
 
+        return Logs::create([
+            'user_id'      => Auth::id(),
+            'date_created' => now(),
+            'logs'         => $user_flname . ' ' . $action,
+            'content_logs' => $content,
+        ]);
     }
 
 }

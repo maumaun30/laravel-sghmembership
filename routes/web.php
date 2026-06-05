@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlankController;
+use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
@@ -16,26 +17,144 @@ use App\Http\Controllers\UpdateViewMemberController;
 use App\Http\Controllers\ExpiredMembershipController;
 use App\Http\Controllers\RenewMembershipController;
 use App\Http\Controllers\WebRegistrationController;
+use App\Http\Controllers\ReferralRegistrationController;
 use App\Http\Controllers\ApprovalQueueController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\ViewReferralController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CronjobsController;
+use App\Http\Controllers\SystemlogsController;
+use App\Http\Controllers\TransactionlogsController;
+use App\Http\Controllers\SalesreportController;
+use App\Http\Controllers\ReferralreportController;
+use App\Http\Controllers\WebPaymentController;
+use App\Http\Controllers\LocationController;
+use App\Http\Controllers\SuccessPaymentController;
+use App\Http\Controllers\MobilePaymentController;
+use App\Http\Controllers\Auth\MemberLoginController;
+use App\Http\Controllers\Mobile\WelcomeController;
+use App\Http\Controllers\Mobile\SigninController;
+use App\Http\Controllers\Mobile\HomeController;
+use App\Http\Controllers\Mobile\MobileMembershipCardController;
+use App\Http\Controllers\Mobile\MobileMembershipCardPrivilegeController;
+use App\Http\Controllers\Mobile\PersonalInfoController;
+use App\Http\Controllers\Mobile\CardPrivilegeController;
+use App\Http\Controllers\Mobile\TransactionHistoryController;
+use App\Http\Controllers\Mobile\SignupController;
+use App\Http\Controllers\Mobile\TransactionDetailsController;
+use App\Http\Controllers\ReceiptImagesController;
+use App\Http\Controllers\MyPointsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('auth.login');
+        
+    if (Auth::check()) {
+        return Redirect::to('dashboard');
+    }else{
+        return view('auth.login');
+    }
 });
 
+Route::get('/mypoints', function () {
+        
+    return view('pages.mypoints');
+});
+Route::get('check-code', [ReferralController::class, 'check_code']);
+Route::get('referral-details', [MyPointsController::class, 'index']);
+
+//Website
 Route::get('registration', [WebRegistrationController::class, 'index']);
 Route::get('selected-card-privileges', [WebRegistrationController::class, 'card_desc']);
+Route::post('registration-create', [WebRegistrationController::class, 'create']);
 
+//Referral
+Route::get('referral/{data}', [ReferralRegistrationController::class, 'index']);
+Route::post('referral-create', [ReferralRegistrationController::class, 'create']);
+
+//No need for authentication on web registration
+Route::get('membership-cards-edit', [MembershipCardController::class, 'edit']);
+
+Route::get('wp', [WebPaymentController::class, 'index']);
+Route::put('wp-update', [WebPaymentController::class, 'update_status']);
+Route::put('checkout', [WebPaymentController::class, 'checkout']);
+Route::put('payment', [WebPaymentController::class, 'payment']);
+
+Route::get('get-option-keys', [WebPaymentController::class, 'generateUniqueOptionKeys']);
+
+
+//LOCATIONS
+Route::get('get-provinces', [LocationController::class, 'get_provinces']);
+Route::get('get-cities', [LocationController::class, 'get_cities']);
+
+//SUCCESS PAYMENT
+Route::get('success-payment', [SuccessPaymentController::class, 'index']);
+Route::post('payment/webhook', [SuccessPaymentController::class, 'handlewebhook']);
+
+//Cronjobs
 Route::get('cronjobs', [CronjobsController::class, 'inactive_expired_members']);
+
+Route::get('convert-password', [MembershipController::class, 'change_sha1_to_bcrypt']);
+
+
+
+Route::get('/clear-permission-cache', function () {
+    Artisan::call('cache:forget spatie.permission.cache');
+
+    return 'Spatie permission cache cleared!';
+});
+
+Route::get('/clear-cachex', function () {
+    Artisan::call('config:clear');
+    Artisan::call('cache:clear');
+    Artisan::call('route:clear');
+    Artisan::call('view:clear');
+    Artisan::call('optimize:clear');
+    return "Cache cleared!";
+});
+
+Route::get('/cl', function() {
+    Artisan::call('config:cache');
+    Artisan::call('cache:clear');
+    Artisan::call('config:clear');
+    Artisan::call('view:clear');
+    Artisan::call('route:clear');
+    exec('rm -f ' . storage_path('logs/.log'));
+    exec('rm -f ' . base_path('.log'));
+    return "Cache is cleared";
+})->name('clear.cache');
+
+Route::get('/clear', function() {
+    exec('rm -f ' . storage_path('logs/.log'));
+    exec('rm -f ' . base_path('.log'));
+    return "Log file deleted";
+});
+
+Route::get('/clearcache', function() {
+    $exitCode = Artisan::call('cache:clear');
+    $exitCode = Artisan::call('config:cache');
+    $exitCode = Artisan::call('config:clear');
+    return 'DONE'; //Return anything
+});
+
+Route::get('/clear-logs', function() {
+
+    $logFile = storage_path('logs/laravel.log');
+
+    if (File::exists($logFile)) {
+        File::put($logFile, ''); // Clear the file contents
+        return 'Log file cleared!';
+    }
+
+    return 'Log file does not exist.';
+});
 
 Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('get-sales-report', [DashboardController::class, 'get_chart']);
+    Route::get('get-top-referrals', [DashboardController::class, 'get_highest_referrals']);
+    Route::get('get-membership-stats', [DashboardController::class, 'get_membership_stats']);
 
     /*
     |--------------------------------------------------------------------------
@@ -74,7 +193,7 @@ Route::middleware('auth')->group(function () {
     Route::post('membership-cards-create', [MembershipCardController::class, 'create']);
     Route::put('membership-cards-update', [MembershipCardController::class, 'update']);
     Route::post('membership-cards-upload', [MembershipCardController::class, 'upload']);
-    Route::get('membership-cards-edit', [MembershipCardController::class, 'edit']);
+    
     Route::delete('membership-cards-delete', [MembershipCardController::class, 'destroy']);
     Route::get('membership-cards-get-desc', [MembershipCardController::class, 'get_card_desc']);
 
@@ -150,6 +269,7 @@ Route::middleware('auth')->group(function () {
     Route::get('membership', [MembershipController::class, 'index']);
     Route::post('claim-privilege', [MembershipController::class, 'claim_privilege']);
     Route::get('membership-privileges', [MembershipController::class, 'show_membership_privileges']);
+    Route::post('receipt-images-upload', [MembershipController::class, 'upload_receipt_images']);
 
     /*
     |--------------------------------------------------------------------------
@@ -181,7 +301,11 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('approval-queue', [ApprovalQueueController::class, 'index']);
-    Route::delete('delete-queue', [ApprovalQueueController::class, 'destroy']);    
+    Route::delete('delete-queue', [ApprovalQueueController::class, 'destroy']); 
+    Route::get('get-total-queue', [ApprovalQueueController::class, 'getTotals']); 
+    Route::get('firepusher', [ApprovalQueueController::class, 'firepusher']);  
+    Route::put('update-paid-approval', [ApprovalQueueController::class, 'update_paid_approval']); 
+    Route::get('approval/memberspromo/{memberpromoid}', [ApprovalQueueController::class, 'member_info']);
 
     /*
     |--------------------------------------------------------------------------
@@ -216,10 +340,34 @@ Route::middleware('auth')->group(function () {
     Route::get('redeem-get-images', [ViewReferralController::class, 'getGcImages']);
     Route::put('update-gc-images', [ViewReferralController::class, 'update_redeem']);
 
+    /*
+    |--------------------------------------------------------------------------
+    | LOGS
+    |--------------------------------------------------------------------------
+    */
+    Route::get('system-logs', [SystemlogsController::class, 'index']);
+    Route::get('system-logs-list', [SystemlogsController::class, 'show']);
 
+    Route::get('transaction-logs', [TransactionlogsController::class, 'index']);
+    Route::get('transaction-logs-list', [TransactionlogsController::class, 'show']);
 
+    /*
+    |--------------------------------------------------------------------------
+    | SALES REPORT
+    |--------------------------------------------------------------------------
+    */
+    Route::get('sales-report', [SalesreportController::class, 'index']);
+    Route::get('load-sales-report', [SalesreportController::class, 'show']);
+    Route::get('generate-excel-sales', [SalesreportController::class, 'exportExcel']);
 
-
+    /*
+    |--------------------------------------------------------------------------
+    | REFERRAL REPORT
+    |--------------------------------------------------------------------------
+    */
+    Route::get('referral-report', [ReferralreportController::class, 'index']);
+    Route::get('load-referral-report', [ReferralreportController::class, 'show']);
+    Route::get('generate-excel-referral', [ReferralreportController::class, 'exportExcel']);
 
 
     // Profile routes
@@ -231,6 +379,60 @@ Route::middleware('auth')->group(function () {
     //Template for reference only
     Route::get('/blank', function () { return view('layouts.blank'); })->name('blank.view');
     Route::get('/blank-controller', [BlankController::class, 'index'])->name('blank.controller');
+
+
+    Route::get('view-receipt', [ReceiptImagesController::class, 'index']);
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| MOBILE (MEMBER OR NON-MEMBER)
+|--------------------------------------------------------------------------
+*/
+Route::get('welcome', [WelcomeController::class, 'index']);
+Route::get('m-auth', [SigninController::class, 'index'])->name('member.login');
+
+Route::get('/m-dashboard', [HomeController::class, 'index']);
+Route::get('m-membership-cards', [MobileMembershipCardController::class, 'index']);
+Route::get('m-privileges/{promoid}', [MobileMembershipCardPrivilegeController::class, 'index']);
+Route::get('signup', [SignupController::class, 'index']);
+Route::get('mp', [MobilePaymentController::class, 'index']);
+
+
+
+Route::prefix('member')->group(function () {
+
+    Route::post('/login', [App\Http\Controllers\Auth\MemberLoginController::class, 'login'])->name('member.login.submit');
+    //Route::post('/logout', [App\Http\Controllers\Auth\MemberLoginController::class, 'logout'])->name('member.logout');
+    Route::post('/logout', [MemberLoginController::class, 'logout'])
+    ->middleware('auth:member')
+    ->name('member.logout');
+
+    Route::middleware('web', 'auth:member')->group(function () {
+
+        Route::get('/m-dashboard', [HomeController::class, 'index'])->name('member.m-dashboard');
+        Route::get('/m-personal-info/{memberid}', [PersonalInfoController::class, 'index']);
+        Route::get('/card-privileges/{memberpromoid}', [CardPrivilegeController::class, 'index']);
+        Route::get('/transaction-history/{memberid}', [TransactionHistoryController::class, 'index']);
+        Route::get('/transaction-details/{claimedid}', [TransactionDetailsController::class, 'index']);
+        //Route::get('xxxxx', [MembershipCardController::class, 'test']);
+    });
+
+
+
 });
 
 require __DIR__.'/auth.php';
+
+
+/*
+php artisan cache:clear - Flush the application cache
+
+php artisan config:cache - Create a cache file for faster configuration loading. This is for configuration cache. This command will clear the configuration cache before it creates. More details
+
+php artisan config:clear - Remove the configuration cache file
+
+
+php artisan optimize:clear
+*/

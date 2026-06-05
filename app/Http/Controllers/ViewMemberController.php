@@ -6,10 +6,14 @@ use Illuminate\Http\Request;
 use App\Models\Memberslop;
 use App\Models\Memberspromo;
 use App\Models\Members;
+use App\Models\Promos;
+use App\Models\ReferralPoint;
 use App\Helper\MyHelper;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use App\Mail\SendLoginCredentials;
+use Illuminate\Support\Facades\Mail;
 
 class ViewMemberController extends Controller{ 
 
@@ -47,13 +51,17 @@ class ViewMemberController extends Controller{
 									        'member_number_of_usage',
 									    ]);
 
-									
+    	//return $decryptedMemberPromoId;
+    	//return false;
         return view('pages.member.view',$this->params);
 
     }
 
     public function update_payment(Request $request){
 
+
+        //return "send email";
+        //return false;
 
     	try {
             $decryptedMemberPromoId = Crypt::decrypt($request->member_promo_id);
@@ -95,6 +103,7 @@ class ViewMemberController extends Controller{
 
 	        $update_member = [
 	            'account_no' => $accountNo,
+                'member_status_id' => 1, //active
 	        ];
 
 	        Members::where('id', $memberPromo->member_id)->update($update_member);
@@ -124,6 +133,41 @@ class ViewMemberController extends Controller{
 	        ];
 
 	        Memberspromo::where('id', $decryptedMemberPromoId)->update($update_member_promo);
+
+            
+
+            //APPROVAL QUEUE (REFERRAL)
+            $member = Members::select('id', 'added_by_referral_id')
+                ->where('id', $memberPromo->member_id)
+                ->first();
+
+            if ($member && $member->added_by_referral_id !== null) {
+                ReferralPoint::where('member_id', $memberPromo->member_id)
+                    ->update([
+                        'date_reg' => now()->toDateTimeString(),
+                    ]);
+            }
+
+
+            //LOGS
+            $card = Promos::where('id', $memberPromo->promo_id)->first();
+            $memInfo = Members::where('id', $memberPromo->member_id)->first();
+
+            $content = 'Member\'s name : '. $memInfo->member_fname.' '.$memInfo->member_lname.' <br>Membership Card : '.$card->promo_code.' <br>Payment Status : Paid';
+
+            MyHelper::log_activity('completed the transaction', $content);
+
+            /* WORKING REMOVE COMMENTS */
+            Mail::to($memInfo->member_email)
+                    //->cc('')
+                    ->send(
+                        new SendLoginCredentials(
+                            $memInfo,
+                            public_path('assets/files/terms_and_conditions.pdf')
+                        )
+                    );
+            
+
 
 	        DB::commit();
 
@@ -165,10 +209,9 @@ class ViewMemberController extends Controller{
                     ], 400);
                 }
 
-                // generate unique name
+
                 $serverFileName = uniqid() . '.' . $extension;
 
-                // move file into /public/assets/images/promos/
                 $file->move(public_path($directory), $serverFileName);
 
                 $filePath = $directory . $serverFileName;
@@ -177,7 +220,7 @@ class ViewMemberController extends Controller{
                     'title' => 'Success!',
                     'stat'  => 'success',
                     'msg'   => 'Image successfully uploaded.',
-                    'path'  => $filePath //only relative path || asset($filePath) // return full URL for your <img src="">
+                    'path'  => $filePath 
                 ]);
             }
         }

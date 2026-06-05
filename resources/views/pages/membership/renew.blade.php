@@ -153,6 +153,17 @@
                                             <input type="password" class="form-control" id="c_memberpassword" name="c_memberpassword" placeholder="" >
                                         </div>
 
+
+                                        <h5 class="mt-5 mb-4 text-uppercase"><i class="mdi mdi-account-circle me-1"></i> Referral</h5>
+                                        
+                                        <div class="mb-3 update_user">
+                                            <label for="member_username" class="form-label">Referred By</label>
+                                            <input type="hidden" class="form-control validate[required]" id="referral_id" name="referral_id"   value="{{ $info[0]->added_by_referral_id }}">
+                                            <input type="text" class="form-control validate[required]" id="referral_code" name="referral_code"   value="{{ $info[0]->referral_code }}" readonly="">
+
+                                            <div class="invalid-feedback" id="error-member_username"></div>   
+                                        </div>
+
                                     </div>
                                     <div class="col-md-6 ps-4 border-start">
                                         
@@ -185,7 +196,7 @@
                                         </div>
                                         @else
                                         <div class="text-end">
-                                            <a href="edit-view-member?m={{ $encrypted_new_member_promo_id }}" class="btn btn-success mt-2 ladda-button" data-style="expand-left" data-spinner-color="white" data-size="l" id="btn_renew"><i class="mdi mdi-autorenew"></i> Renewal is pending. Proceed to payment</a>
+                                            <a href="edit-view-member?m={{ $encrypted_new_member_promo_id }}" class="btn btn-success mt-2 ladda-button" data-style="expand-left" data-spinner-color="white" data-size="l" ><i class="mdi mdi-autorenew"></i> Renewal is pending. Proceed to payment</a>
                                         </div>
                                         @endif
 

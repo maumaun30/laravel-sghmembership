@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Promos;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use App\Helper\MyHelper;
 
 class ActiveMembershipController extends Controller{ 
 
@@ -14,9 +15,12 @@ class ActiveMembershipController extends Controller{
         $this->params['script'] = '<script src="assets/scripts/activemembership.event.handlers.js?ver=1.0.0"></script>';
 		
         $this->params['cards'] = Promos::active()
-                                    ->with('duration:id,duration') // eager load only needed fields
+                                    ->with('duration:id,duration') 
                                     ->orderBy('id', 'ASC')
                                     ->get(['id', 'promo_code', 'promo_amount', 'promo_image', 'is_status', 'duration_id']);
+
+        //LOGS
+        MyHelper::log_activity('viewed active membership', 'Active Membership Panel');
 
         return view('pages.membership.active',$this->params);
 
@@ -26,6 +30,20 @@ class ActiveMembershipController extends Controller{
 
         $keyword = $request->keyword;
         $card = $request->card_id;
+
+
+        //LOGS
+        if($request->card_id == ''){
+            $cards = 'all';
+        }else{
+            $cardInfo = Promos::where('id', $request->card_id)->first(); 
+            $cards = $cardInfo->promo_code;
+        }
+        
+
+        $content = 'Search for: <br>Card : <b>'.$cards.'</b><br>Keyword : <b>'. $keyword.'</b>';
+
+        MyHelper::log_activity('searched in active membership', $content);
 
         $response['data'] = DB::table('members_promo as a')
                                     ->select(
@@ -44,16 +62,19 @@ class ActiveMembershipController extends Controller{
                                         'b.is_added_by_admin',
                                         'c.referral_fname',
                                         'c.referral_lname',
-                                        'd.organization'
+                                        'd.organization',
+                                        DB::raw('(SELECT SUM(points_earned) 
+                                          FROM members_claimed 
+                                          WHERE members_claimed.member_id = a.member_id) as total_earned_points')
                                     )
                                     ->join('members as b', 'a.member_id', '=', 'b.id')
                                     ->leftJoin('referrals as c', 'b.added_by_referral_id', '=', 'c.id')
                                     ->leftJoin('roles as d', 'b.added_by_role_id', '=', 'd.id')
                                     ->where('a.is_expired', false)
                                     ->where('a.is_paid', true)
-                                    ->where('b.member_status_id', 1) //Active
+                                    ->where('b.member_status_id', 1) 
                                     ->when($card, function($q) use ($card) {
-                                        // Only add this where clause if $card is not null
+                             
                                         $q->where('a.promo_id', $card);
                                     })
                                     ->where(function($query) use ($keyword) {
@@ -64,11 +85,9 @@ class ActiveMembershipController extends Controller{
                                     })
                                     ->get()
                                     ->map(function ($item) {
-                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); // add new field
+                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); 
                                         return $item;
                                     });
-
-
 
         return $response;
 

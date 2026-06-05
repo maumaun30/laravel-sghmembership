@@ -4,10 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Promos;
-//use App\Models\Memberspromo;
-//use App\Models\Members;
-//use App\Helper\MyHelper;
-//use Illuminate\Support\Facades\Auth;
+use App\Helper\MyHelper;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -18,9 +15,12 @@ class ExpiredMembershipController extends Controller{
         $this->params['script'] = '<script src="assets/scripts/expiredmembership.event.handlers.js?ver=1.0.0"></script>';
 		
         $this->params['cards'] = Promos::active()
-                                    ->with('duration:id,duration') // eager load only needed fields
+                                    ->with('duration:id,duration') 
                                     ->orderBy('id', 'ASC')
                                     ->get(['id', 'promo_code', 'promo_amount', 'promo_image', 'is_status', 'duration_id']);
+
+        //LOGS
+        MyHelper::log_activity('viewed expired membership', 'Expired Membership Panel');
 
         return view('pages.membership.expired',$this->params);
 
@@ -31,6 +31,19 @@ class ExpiredMembershipController extends Controller{
         $keyword = $request->keyword;
         $card = $request->card_id;
 
+        //LOGS
+        if($request->card_id == ''){
+            $cards = 'all';
+        }else{
+            $cardInfo = Promos::where('id', $request->card_id)->first(); 
+            $cards = $cardInfo->promo_code;
+        }
+        
+
+        $content = 'Search for: <br>Card : <b>'.$cards.'</b><br>Keyword : <b>'. $keyword.'</b>';
+
+        MyHelper::log_activity('searched in expired membership', $content);
+        
         $response['data'] = DB::table('members_promo as a')
                                     ->select(
                                         'a.id', //member_promo_id
@@ -47,7 +60,7 @@ class ExpiredMembershipController extends Controller{
                                     ->join('members as b', 'a.member_id', '=', 'b.id')
                                     ->where('a.is_expired', true)
                                     ->when($card, function($q) use ($card) {
-                                        // Only add this where clause if $card is not null
+                            
                                         $q->where('a.promo_id', $card);
                                     })
                                     ->where(function($query) use ($keyword) {
@@ -58,7 +71,7 @@ class ExpiredMembershipController extends Controller{
                                     })
                                     ->get()
                                     ->map(function ($item) {
-                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); // add new field
+                                        $item->encrypted_member_promo_id = Crypt::encrypt($item->id); 
                                         return $item;
                                     });
 

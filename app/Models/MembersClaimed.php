@@ -10,7 +10,7 @@ class MembersClaimed extends Model
 
     protected $fillable = [
 
-                          'member_lop_id', 'member_id', 'date_claimed', 'user_id_of_company', 'remarks'
+                          'member_promo_id', 'member_lop_id', 'member_id', 'date_claimed', 'user_id_of_company', 'remarks', 'receipt_no', 'total_amount', 'every_spent', 'points_earned'
 
                       ];
 

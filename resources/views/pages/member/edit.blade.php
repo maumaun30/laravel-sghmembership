@@ -173,6 +173,10 @@
                                         <div class="text-end">
                                             <button type="button" class="btn btn-success mt-2 ladda-button" data-style="expand-left" data-spinner-color="white" data-size="l" id="btn_update"><i class="mdi mdi-content-save"></i> Update Member</button>
                                         </div>
+                                        @else
+                                        <div class="text-end">
+                                            <a href="expired-membership" class="btn btn-secondary mt-2" ><i class="mdi mdi-keyboard-backspace"></i>Back</a>
+                                        </div>
                                         @endif
 
                                     </div> <!-- end col -->

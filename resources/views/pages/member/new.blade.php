@@ -35,7 +35,7 @@
                                     <div class="col-md-6 pe-4">
                                         <div class="mb-3" id="div_account_no">
                                             <label for="account_no" class="form-label">Account No</label>
-                                            <input type="text" class="form-control" id="account_no" name="account_no" placeholder="[Auto-Generated]" readonly>
+                                            <input type="text" class="form-control" id="account_no" name="account_no" placeholder="[Auto-Generated]" readonly style="background-color: #e5e5e5;">
 
                                             <div class="invalid-feedback" id="error-account_no"></div>   
                                         </div>
@@ -60,7 +60,7 @@
                                         </div>
 
                                         <div class="mb-3">
-                                            <label for="member_address" class="form-label">Address</label>
+                                            <label for="member_address" class="form-label">Address (Optional)</label>
                                             <textarea class="form-control" id="member_address" name="member_address"></textarea>
 
                                             <div class="invalid-feedback" id="error-member_address"></div>   
@@ -68,7 +68,7 @@
 
                                         <div class="mb-3">
                                             <label for="member_email" class="form-label"><span style="color:red;">*</span>Email</label>
-                                            <input type="text" class="form-control validate[required]" id="member_email" name="member_email" placeholder="Please provide an active email address ">
+                                            <input type="text" class="form-control validate[required]" id="member_email" name="member_email" placeholder="A valid and active email address must be provided.">
 
                                             <div class="invalid-feedback" id="error-member_email"></div>   
                                         </div>

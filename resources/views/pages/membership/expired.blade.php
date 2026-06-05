@@ -41,7 +41,7 @@
 
                             <div class="col-4">
                                 <div class="mb-3">
-                                    <label class="form-label">Cards</label>
+                                    <label class="form-label">Keyword</label>
                                     <input type="text" class="form-control" id="keyword" placeholder="Search...">
                                 </div>
                             </div>

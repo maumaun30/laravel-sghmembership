@@ -182,12 +182,14 @@
                                             @endforelse
                                             
                                         @else
-                                            <a target="_blank" href="{{ $allredemption->request_form }}"><img src="{{ $allredemption->request_form }}" alt="{{ $allredemption->request_form }}" style="height: 30px; width: 30px;"></a>
+                                            <a target="_blank" href="{{ $allredemption->request_form }}">
+                                                <img src="{{ $allredemption->request_form }}" alt="{{ $allredemption->request_form }}" style="height: 30px; width: 30px;">
+                                            </a>
                                         @endif
 
                                         </td>
                                         <td>
-                                            <a href="" class="btn btn-sm btn-primary btn_update_gc" data-redeemid="{{ $allredemption->id }}" data-serial="{{ $allredemption->serial_no }}">Update</a>
+                                            <a href="" class="btn btn-sm btn-primary btn_update_gc" data-redeemid="{{ $allredemption->id }}" data-serial="{{ $allredemption->serial_no }}" data-requestimg="{{ $allredemption->request_form }}">Update</a>
                                         </td>
                                     </tr>
                                     @endforeach
@@ -204,7 +206,6 @@
                             <table class="table table-borderless table-nowrap mb-0">
                                 <thead class="bg-light bg-opacity-50 thead-sm">
                                     <tr>
-                                        <th>Year</th>
                                         <th>#</th>
                                         <th>Member</th>
                                         <th>Card</th>
@@ -213,45 +214,68 @@
                                 </thead>
                                 <tbody>
                                     @php 
-                                        $previousYear = null; 
+                                    $previousYear = null; 
+                                    $yearCounter = 0;
+                                
+                                    $allPromos = collect();
+                                
+                                    foreach ($allmembers as $referredx) {
+                                        foreach ($referredx->promos as $promo) {
+                                            $allPromos->push([
+                                                'year' => \Carbon\Carbon::parse($promo->payment_date)->format('Y'),
+                                                'payment_date' => $promo->payment_date,
+                                                'member_fname' => $referredx->member_fname,
+                                                'member_lname' => $referredx->member_lname,
+                                                'promo_code' => $promo->member_promo_code,
+                                            ]);
+                                        }
+                                    }
+                                
+                                    // Sort by payment date
+                                    $allPromos = $allPromos->sortBy('payment_date');
+                                @endphp
+                                
+                                @foreach($allPromos as $promo)
+                                    @php 
+                                        $year = \Carbon\Carbon::parse($promo['payment_date'])->format('Y');
                                     @endphp
-
-                                    @foreach($allmembers as $referredx)
-                                        @foreach($referredx->promos as $promo)
-                                            <tr style="border: 1px solid lightgray;">
-                                                {{-- Year grouping --}}
-                                                <td>
-                                                    @if(\Carbon\Carbon::parse($promo->payment_date)->format('Y') !== $previousYear)
-                                                        {{ \Carbon\Carbon::parse($promo->payment_date)->format('Y') }}
-                                                        @php $previousYear = \Carbon\Carbon::parse($promo->payment_date)->format('Y'); @endphp
-                                                    @endif
-                                                </td>
-
-                                                {{-- Auto numbering --}}
-                                                <td>{{ $loop->parent->iteration }}</td>
-
-                                                {{-- Member name --}}
-                                                <td>{{ $referredx->member_fname }} {{ $referredx->member_lname }}</td>
-
-                                                {{-- Promo code --}}
-                                                <td>{{ $promo->member_promo_code }}</td>
-
-                                                {{-- Payment Date (formatted) --}}
-                                                <td>
-                                                    {{ $promo->payment_date 
-                                                        ? \Carbon\Carbon::parse($promo->payment_date)->format('M d, Y') 
-                                                        : 'Not Paid' }}
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @endforeach
+                                
+                                    {{-- Year Header --}}
+                                    @if($year !== $previousYear)
+                                        @php 
+                                            $yearCounter = 0; // 🔁 reset counter per year
+                                            $previousYear = $year;
+                                        @endphp
+                                
+                                        <tr>
+                                            <td colspan="5" class="fw-bold bg-light">
+                                                <h3 class="mb-0">{{ $year }}</h3>
+                                            </td>
+                                        </tr>
+                                    @endif
+                                
+                                    @php $yearCounter++; @endphp
+                                
+                                    <tr style="border: 1px solid lightgray;">
+                                        {{-- Restarted numbering --}}
+                                        <td>{{ $yearCounter }}</td>
+                                
+                                        <td>{{ $promo['member_fname'] }} {{ $promo['member_lname'] }}</td>
+                                
+                                        <td>{{ $promo['promo_code'] }}</td>
+                                
+                                        <td>
+                                            {{ $promo['payment_date'] 
+                                                ? \Carbon\Carbon::parse($promo['payment_date'])->format('M d, Y') 
+                                                : 'Not Paid' }}
+                                        </td>
+                                    </tr>
+                                @endforeach
                                 </tbody>
                             </table>
                         </div>
 
-                        <div class="text-center">
-                            <a href="javascript:void(0);" class="text-danger"><i class="mdi mdi-spin mdi-loading me-1"></i> Load more </a>
-                        </div>
+
 
                     </div>
                     <!-- end timeline content-->
@@ -310,8 +334,10 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="mb-3">
-                                        <label for="firstname" class="form-label">GC Serial No:</label>
-                                        <input type="text" class="form-control" id="serial_no" placeholder="Enter Serial Number">
+                                        <label for="serial_no" class="form-label">GC Serial No:</label>
+                                        <input type="text" class="form-control" id="serial_no" name="serial_no" placeholder="Enter Serial Number">
+
+                                        <div class="invalid-feedback" id="error-serial_no"></div> 
                                     </div>
                                 </div>
                             </div> <!-- end row -->

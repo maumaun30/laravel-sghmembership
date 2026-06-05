@@ -183,13 +183,13 @@
 
                                         <div class="mb-3">
                                             <label class="form-label"><span style="color:red;">*</span>Card Points (Employee)</label>
-                                            <input type="text" class="form-control s_card_points"  placeholder="">
+                                            <input type="text" class="form-control s_card_points"  placeholder="" value="0">
                                             <div class="invalid-feedback error-card_points"></div>
                                         </div>
 
                                         <div class="mb-3" style="display: none;">
                                             <label class="form-label">Card Amount (Partner)</label>
-                                            <input type="text" class="form-control s_card_amount" >
+                                            <input type="text" class="form-control s_card_amount" value="0">
                                             <div class="invalid-feedback error-card_amount"></div>
                                         </div>
                                     </div>
@@ -202,19 +202,19 @@
                                         </div>
                                         <div class="mb-3" style="display: none;">
                                             <label class="form-label"><span style="color:red;">*</span>Description</label>
-                                            <input type="text" class="form-control s_description"  value="External">
+                                            <input type="text" class="form-control s_description"  value="External"  >
                                             <div class="invalid-feedback error-card_points"></div>
                                         </div>
 
                                         <div class="mb-3" style="display: none;">
                                             <label class="form-label"><span style="color:red;">*</span>Card Points (Employee)</label>
-                                            <input type="text" class="form-control s_card_points"  placeholder="">
+                                            <input type="text" class="form-control s_card_points"  placeholder="" value="0">
                                             <div class="invalid-feedback error-card_points"></div>
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label">Card Amount (Partner)</label>
-                                            <input type="text" class="form-control s_card_amount" >
+                                            <input type="text" class="form-control s_card_amount" value="0" readonly="">
                                             <div class="invalid-feedback error-card_amount"></div>
                                         </div>
                                     </div>
@@ -384,7 +384,7 @@
                                             <div class="input-group">
                                                 <div>
                                                     <div id="div_input_photo" style="position:relative;">
-                                                        <input type="file" id="fileInput" name="file_upload_photo[]" multiple>
+                                                        <input type="file" id="fileInput" name="file_upload_privilege_image[]" multiple>
                                                     </div>
 
                                                     <div id="div_img_loader_user" style="display: none; margin-top: -100px;">

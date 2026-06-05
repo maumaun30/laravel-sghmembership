@@ -1,3 +1,63 @@
+@if (!isset($details->first()->promo->promo_amount) || empty($details->first()->promo->promo_amount)) 
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <div class="clearfix">
+                    <div class="float-start mb-3">
+                        <input type="hidden" id="card_id" value="{{ $details->first()->promo->id ?? '' }}">
+                        <h4 class="m-0 d-print-none ">{{ $details->first()->promo->promo_code ?? '' }}</h4>
+                        <p class="text-muted font-13 "></p>
+  
+                    </div>
+                    <div class="float-end">
+
+                         <a href="privilege-types" class="btn btn-primary" style="margin-bottom:15px;"><i class="fa fa-plus" ></i> Add Category</a>  
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 20px;">Category</th>
+                                        <th style="width: 30px;">Privilege</th>
+                                        <th style="width: 20px;">Number of Usage</th>
+                                        <th style="width: 20px;">Designated Access</th>
+                                        <th style="width: 10px; text-align: center;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" style="text-align: center;">No available record.</td>
+                                    </tr>
+                                    
+                                </tbody>
+                            </table>
+                        </div> <!-- end table-responsive-->
+                    </div> <!-- end col -->
+                </div>
+                <!-- end row -->
+
+
+
+                <div class="d-print-none mt-4">
+                    <div class="text-end">
+                        <a href="javascript: void(0);" class="btn btn-info" id="btn_back" type="button">Back</a>
+                    </div>
+                </div>
+                <!-- end buttons -->
+
+            </div> <!-- end card-body-->
+        </div> <!-- end card -->
+    </div> <!-- end col-->
+</div>
+@else
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -95,4 +155,5 @@
         </div> <!-- end card -->
     </div> <!-- end col-->
 </div>
+@endif
 <!-- end row -->

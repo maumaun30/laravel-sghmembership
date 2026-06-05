@@ -91,8 +91,9 @@
                                 value.is_password_changed == true ? value.account_no : '<b>'+value.account_no+'</b>',
                                 value.is_password_changed == true ? value.member_fname+' '+value.member_lname : '<b>'+value.member_fname+' '+value.member_lname+'</b>',
                                 value.member_promo_code,
-                                value.or_number,
+                                '<a href="'+value.or_image+'" target="_blank">'+value.or_number+'</a>',
                                 remarks,
+                                value.total_earned_points,
                                 '<center><a href="edit-member?m='+value.encrypted_member_promo_id+'"  class="dropdown-item edit_info"><i class="mdi mdi-square-edit-outline me-1"></i> Edit</a></center>',
                             ]).draw();
                         });
@@ -207,15 +208,16 @@
                                 value.is_password_changed == true ? value.member_fname+' '+value.member_lname : '<b>'+value.member_fname+' '+value.member_lname+'</b>',
                                 value.member_promo_code,
                                 
-                                value.or_number,
+                                '<a href="'+value.or_image+'" target="_blank">'+value.or_number+'</a>',
                                 remarks,
+                                value.total_earned_points,
                                 '<center><a href="edit-member?m='+value.encrypted_member_promo_id+'"  class="dropdown-item edit_info"><i class="mdi mdi-square-edit-outline me-1"></i> Edit</a></center>',
                             ]).draw();
                         });
 
                     },
                     complete: function() {
-                        // Hide loader after request finishes (success or error)
+
                         $("#global-loader").fadeOut();
                     },
                     error: function(xhr, status, error) {

@@ -59,7 +59,7 @@
                                         <div class="col-md-6">
                                             <div class="mb-3">
                                                 <label for="billing-first-name" class="form-label">Account No.</label>
-                                                <input class="form-control" type="text" placeholder="[Auto-Generated]" readonly value="{{ $memberInfo->memberPromo->member->account_no }}">
+                                                <input class="form-control" type="text" placeholder="[Auto-Generated]" readonly value="{{ $memberInfo->memberPromo->member->account_no }}" style="background-color: #e5e5e5;">
                                             </div>
                                         </div>
                                         <div class="col-md-6">
@@ -207,7 +207,8 @@
                                                 <label for="payment_method" class="form-label">Payment Method</label>
                                                 <select id="payment_method" name="payment_method" class="form-control">
                                                     <option value="Cash" selected>Cash</option>
-                                                    <option value="Check">Check</option>
+                                                    <!--<option value="Check">Check</option>-->
+                                                    <option value="Terminal">Pay via Terminal</option>
                                                 </select>
 
                                                 <div class="invalid-feedback" id="error-payment_method"></div>

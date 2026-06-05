@@ -12,6 +12,13 @@
             $('#div_card_desc').hide();
             $('.form-control').removeClass('is-invalid');
             $('.invalid-feedback').text('');
+
+            $('#country_id').val('');
+            $('#province_id').val('');
+            $('#city_id').val('');
+            $('#zip_code').val('');
+
+            $('#membershipForm')[0].reset();
             
             var bindEventHandlers = (function(){
 
@@ -74,11 +81,12 @@
                         //showNotification(response);
                         if(response.stat == 'success'){
 
-                            setTimeout(function() {
+                           // setTimeout(function() {
                                 
                                 if(response.stat == 'success'){
 
-                                    Swal.fire({
+                                    window.location.href = 'wp?m='+response.member_promo_id;
+                                    /*Swal.fire({
                                       title: 'Thank you for signing up!',
                                       text: 'Please proceed with the payment process.',
                                       icon: 'success',
@@ -87,15 +95,18 @@
                                     }).then((result) => {
                                       if (result.isConfirmed) {
                                          $('#membershipForm')[0].reset();
-                                         window.location.reload();
+                                         //window.location.reload();
+                                         window.location.href = 'wp?m='+response.member_promo_id;
                                       }
-                                    });
+                                    });*/
                                 }else{
                                     showNotification(response);
                                 }
 
-                            }, 1000);
+                            //}, 1000);
                             
+                        }else{
+                            showNotification(response);
                         }
                     }).always(function(){
 
@@ -105,6 +116,84 @@
                     });
                   
                 });
+
+                $('#btn_continue').click(function(){
+
+                    //window.location.href = 'wp';
+                });
+
+
+                $(document).on('change','#country_id',function(){
+                  
+                        let countryid = $(this).val();
+
+                        $('#province_id').html('<option value="">-Select-</option>');
+                        $('#city_id').html('<option value="">-Select-</option>');
+
+                        if(countryid == ''){
+
+                            if($('#city_id').val() == ''){
+                                $('#zip_code').val('');
+                            }
+                            $('#province_id').html('<option value="">-Select-</option>');
+                            $('#city_id').html('<option value="">-Select-</option>');
+                            return false;
+                        }
+
+                        var _data={country_id : countryid};
+
+                        $.ajax({
+                            "dataType" : "html",
+                            "type"     : "GET",
+                            "url"      : "get-provinces",
+                            "data"      : _data,
+                            success:function(response){
+
+                                $('#province_id').html('<option value="">-Select-</option>'+response);
+
+                                return false;
+                            }
+                        });
+
+                    });
+
+                    $(document).on('change','#province_id',function(){
+                  
+                        let provinceid = $(this).val();
+
+                        //$('#city_id option:selected').remove();
+                        
+                        $('#city_id').html('<option value="">-Select-</option>');
+
+                        if(provinceid == ''){
+
+                            $('#city_id').html('<option value="">-Select-</option>');
+
+                            if($('#city_id').val() == ''){
+                                $('#zip_code').val('');
+                            }
+                            return false;
+                        }
+
+                        var _data={province_id : provinceid};
+
+                        $.ajax({
+                            "dataType" : "html",
+                            "type"     : "GET",
+                            "url"      : "get-cities",
+                            "data"      : _data,
+                            success:function(response){
+
+                                $('#city_id').html('<option value="">-Select-</option>'+response);
+                                $('#zip_code').val('');
+
+                                return false;
+                            }
+                        });
+
+                    });
+
+
   
             })();//bindEventHandlers   
 
@@ -115,7 +204,7 @@
                 return $.ajax({
                     "dataType"  : "json",
                     "type"      : "POST",
-                    "url"       : "create-new-member",
+                    "url"       : "registration-create",
                     "data"      : _data,
                     "headers"    : {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
                     "beforeSend" : function(){

@@ -11,7 +11,7 @@
 
                 $('#membership-container').html('');
 
-                // Show loader before request
+
                 $("#global-loader").fadeIn();
 
                 $.ajax({
@@ -27,7 +27,7 @@
 
                     },
                     complete: function() {
-                        // Hide loader after request finishes (success or error)
+
                         $("#global-loader").fadeOut();
                     },
                     error: function(xhr, status, error) {
@@ -48,7 +48,7 @@
 
                     _memberPromoPrivilegeID = $(this).data('memberprivilegeid');
 
-                    let desc = $(this).data("description");   // get privilege description
+                    let desc = $(this).data("description");  
 
                     $("#p_desc").text(desc);
 
@@ -57,9 +57,16 @@
                 });
 
                 $(document).on('click','#btn_yes_avail',function(){
+
+
+
+
                   
                     var l = Ladda.create(this);
                     l.start();
+
+                    $('.form-control').removeClass('is-invalid');
+                    $('.invalid-feedback').text('');
 
                     createClaimPrivilege().done(function(response){
 
@@ -68,7 +75,7 @@
                             
                             $('#modal_use_privilege').modal('hide');
 
-                            //refresh page here
+
                             refreshContainer();
 
                         }
@@ -95,12 +102,12 @@
                         $chunks.eq(next).removeClass('d-none');
                         $this.data('current', next);
 
-                        // Change link text if this is the last chunk
+
                         if(next === $chunks.length - 1) {
                             $this.text('See Less');
                         }
                     } else {
-                        // Reset to initial state
+         
                         $chunks.not(':first').addClass('d-none');
                         $this.data('current', 0);
                         $this.text('See More');
@@ -108,11 +115,63 @@
                 });
 
 
+                $('#btn_browse_photo').click(function(event){
+                    event.preventDefault();
+                    $('input[name="file_upload_receipt_image[]"]').click();
+                });
+
+
+                $(document).on('change', 'input[name="file_upload_receipt_image[]"]', function(event) {
+                    var _files = event.target.files;
+
+                    $('#div_img_loader_user').show();
+
+                    var data = new FormData();
+                    $.each(_files, function(key, value){
+                        data.append('file_upload_receipt_image[]', value); 
+                    });
+
+                    $.ajax({
+                        url : "receipt-images-upload",
+                        type : "POST",
+                        data : data,
+                        cache : false,
+                        processData : false,
+                        contentType : false,
+                        headers   : {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+                        success : function(response){
+                            $("#tbl_preview tbody").append(response);
+
+                            if(response.stat == "error"){
+                                showNotification(response);
+                            }
+
+                            $('#div_img_loader_user').hide();
+                        }
+                    });
+                });
+
+
+                $(document).on('click', '#tbl_preview button.btn_remove_photox', function() {
+
+                    var oRow=$('#tbl_preview > tbody tr');
+                    $(this).closest('tr').remove();
+
+                    $('#fileInput')[0].files.length - 1;
+
+                });
+
+
             })();//bindEventHandlers    
 
             var createClaimPrivilege = function(){
 
-                var _data = { member_promo_privilege_id : _memberPromoPrivilegeID, member_id : $('#member_id').val() }
+                initPost();
+
+                var _data = { member_promo_privilege_id : _memberPromoPrivilegeID, member_id : $('#member_id').val(), receipt_no : $('#receipt_no').val(), total_amount : $('#total_amount').val(), member_promo_id : $('#member_promo_id').val() } 
+
+      
+                _data.items_images = items_images;
 
                 return $.ajax({
                     "dataType"  : "json",
@@ -147,7 +206,7 @@
                     "url"        : "membership-privileges?m="+$('#member_promo_id').val(),
                     "beforeSend" : function(){ 
 
-                        // Show loader before request
+
                         $("#global-loader").fadeIn();
                     },
                     "success"    : function(htmlresponse){
@@ -156,7 +215,7 @@
 
                     },
                     complete: function() {
-                        // Hide loader after request finishes (success or error)
+            
                         $("#global-loader").fadeOut();
                     },
                     error: function(xhr, status, error) {
@@ -185,6 +244,15 @@
                     $('#div_input').show();
                 }
             }
+
+            var initPost = function(){
+
+                items_images = [];
+                $(".receipt_image").each(function( index ) { 
+                  items_images.push($(this).attr('src'));
+                });
+
+            };
 
 
 

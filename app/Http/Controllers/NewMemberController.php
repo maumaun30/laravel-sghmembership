@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Exception;
 use App\Helper\MyHelper;
 use Illuminate\Support\Facades\Crypt;
+ use Illuminate\Support\Facades\Log;
 
 class NewMemberController extends Controller
 {
@@ -32,6 +33,8 @@ class NewMemberController extends Controller
                                         ->with('duration:id,duration')
                                         ->get(['id', 'promo_code', 'promo_amount', 'promo_image', 'is_status', 'duration_id']);
 
+        //LOGS
+        MyHelper::log_activity('viewed new member', 'New member Panel');
 
         return view('pages.member.new',$this->params);
     }
@@ -40,7 +43,7 @@ class NewMemberController extends Controller
 
         $promo_id = $request->promo_id;
 
-        $data['details'] = ListsOfPrivileges::with([
+        $data['details'] =  ListsOfPrivileges::with([
                                 'promo',
                                 'typeOfPrivilege',
                                 'coverImage',
@@ -68,18 +71,19 @@ class NewMemberController extends Controller
 
     public function create(Request $request, Members $member)
     {
+        
         //Validate input
         $request->validate([
-            'member_email' => [
+            /*'member_email' => [
                 'required',
                 'email',
                 Rule::unique('members', 'member_email')
                     ->where(fn ($q) => $q->where('is_active', true)
                                         ->where('is_deleted', false)),
-            ],
+            ],*/
             'member_fname'    => 'required',
             'member_lname'    => 'required',
-            'member_email'    => 'required',
+            'member_email'    => 'required|email',
             'member_contactno'=> 'required',
             'card_id'         => 'required',
             'card_amount'     => 'required',
@@ -91,21 +95,24 @@ class NewMemberController extends Controller
             'card_id.required'         => 'The card is required.',
             'card_amount.required'     => 'The amount is required.',
         ]);
+        
+        Log::info('Create member request received', ['data' => $request->all()]);
 
         DB::beginTransaction();
         try {
             //Prevent duplicate email
             if (Members::where('member_email', $request->member_email)->exists()) {
-                return ['stat' => 'error', 'msg' => 'Email address already exists.'];
+                //return ['stat' => 'error', 'msg' => 'Email address already exists.'];
             }
 
             //Generate random password
             $pass = MyHelper::getRandomString(6);
+            Log::debug('Generated random password', ['password' => $pass]);
 
             //Create member
             $member->fill([
                 'member_username'   => str_replace(' ', '', strtoupper($request->member_fname.$request->member_lname)),
-                'member_pword'      => sha1($pass),
+                'password'      => bcrypt($pass),
                 'member_password'   => $pass,
                 'member_fname'      => $request->member_fname,
                 'member_mname'      => $request->member_mname,
@@ -117,16 +124,31 @@ class NewMemberController extends Controller
                 'member_status_id'  => 1, // Active
                 'is_added_by_admin' => true,
             ])->save();
+            
+            Log::info('Member created successfully', ['member_id' => $member->id]);
 
             $memberId = $member->id;
 
             //Attach promo + privileges
             $encryptedMemberPromoId = $this->assignPromoToMember($memberId, $request->card_id);
+            Log::debug('Promo assigned', ['promo_id' => $request->card_id, 'member_promo_id' => $encryptedMemberPromoId]);
 
             //Log activity
             $this->logAction(Auth::id(), $memberId, "added a new member");
+            Log::info('Action logged', ['user_id' => Auth::id(), 'member_id' => $memberId]);
+
+            //LOGS
+            $card = Promos::where('id', $request->card_id)->first();
+             Log::debug('Promo fetched', ['card' => $card]);
+
+            $content = 'Member\'s name : '. $request->member_fname.' '.$request->member_lname.' <br>Membership Card : '.$card->promo_code.' <br>Payment Status : Unpaid';
+
+            MyHelper::log_activity('added a new member', $content);
+
 
             DB::commit();
+            
+            Log::info('Transaction committed successfully');
 
             return [
                 'stat'            => 'success',
@@ -136,6 +158,12 @@ class NewMemberController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
+            
+            Log::error('Failed to create member', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+        
             return ['stat' => 'error', 'msg' => 'Failed to create member. '.$e->getMessage()];
         }
     }

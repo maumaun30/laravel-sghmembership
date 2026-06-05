@@ -66,8 +66,8 @@
                                 value.is_password_changed == true ? value.member_fname+' '+value.member_lname : '<b>'+value.member_fname+' '+value.member_lname+'</b>',
                                 value.member_promo_code,
                                 
-                                value.or_number,
-                                '<a href="edit-member?m='+value.encrypted_member_promo_id+'"  class="action-icon edit_info"><i class="mdi mdi-square-edit-outline me-1"></i> Edit</a> <a style="margin-left : 60px;" href="renew-membership?m='+value.encrypted_member_promo_id+'"  class="action-icon renew_info"><i class="mdi mdi-autorenew me-1"></i> Renew</a>',
+                                '<a href="'+value.or_image+'" target="_blank">'+value.or_number+'</a>',
+                                '<a href="edit-member?m='+value.encrypted_member_promo_id+'"  class=" edit_info"><i class="mdi mdi-square-edit-outline "></i> Edit</a> &nbsp;&nbsp; <a  href="renew-membership?m='+value.encrypted_member_promo_id+'"  class=" renew_info"><i class="mdi mdi-autorenew"></i> Renew</a>',
                             ]).draw();
                         });
 
@@ -151,8 +151,9 @@
                                 value.is_password_changed == true ? value.account_no : '<b>'+value.account_no+'</b>',
                                 value.is_password_changed == true ? value.member_fname+' '+value.member_lname : '<b>'+value.member_fname+' '+value.member_lname+'</b>',
                                 value.member_promo_code,
-                                value.is_expired == true ? '<span class="badge bg-danger">Expired</span>' : '<span class="badge bg-success">Active</span>',
-                                ''
+                                
+                                '<a href="'+value.or_image+'" target="_blank">'+value.or_number+'</a>',
+                                '<a href="edit-member?m='+value.encrypted_member_promo_id+'"  class=" edit_info"><i class="mdi mdi-square-edit-outline "></i> Edit</a> &nbsp;&nbsp; <a  href="renew-membership?m='+value.encrypted_member_promo_id+'"  class=" renew_info"><i class="mdi mdi-autorenew"></i> Renew</a>',
                             ]).draw();
                         });
 

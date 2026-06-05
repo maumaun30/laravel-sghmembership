@@ -1,6 +1,6 @@
 *.log
 .DS_Store
-.env
+/.env
 .env.backup
 .env.production
 .phpactor.json
@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local-only seed data (48 MB demo dump). The schema is tracked separately
+# in database/schema/mysql-schema.sql for the test suite.
+/database/database/

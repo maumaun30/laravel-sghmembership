@@ -16,18 +16,17 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Helper\MyHelper;
 
 class MembershipCardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
     public function index()
     {
         $this->params['script'] = '<script src="assets/scripts/membershipcards.event.handlers.js?ver=1.0.0"></script>';
 
         $this->params['cards'] = Promos::active()
-                                    ->with('duration:id,duration') // eager load only needed fields
+                                    ->with('duration:id,duration') 
                                     ->orderBy('id', 'ASC')
                                     ->get(['id', 'promo_code', 'promo_amount', 'promo_image', 'is_status', 'duration_id']);
 
@@ -41,6 +40,9 @@ class MembershipCardController extends Controller
                                         ->where('is_deleted', false)
                                         ->orderBy('id', 'asc')
                                         ->get();
+        
+        //LOGS
+        MyHelper::log_activity('viewed membership cards', 'Membership Cards Panel');
 
         return view('pages.membershipcards',$this->params);
     }
@@ -49,9 +51,26 @@ class MembershipCardController extends Controller
     {
         
         $cards = Promos::active()
-                                    ->with('duration:id,duration') // eager load only needed fields
-                                    ->orderBy('id', 'ASC')
-                                    ->get(['id', 'promo_code', 'promo_amount', 'promo_image', 'is_status', 'duration_id']);
+                    ->whereHas('cardpoints', function ($query) {
+                        $query->where('description', 'Employee');
+                    })
+                    ->with([
+                        'duration:id,duration',
+                        'cardpoints' => function ($query) {
+                            $query->select('id', 'promo_id', 'description', 'points', 'amount')
+                                  ->where('description', 'Employee'); 
+                        }
+                    ])
+                    ->orderBy('id', 'ASC')
+                    ->get([
+                        'id',
+                        'promo_code',
+                        'promo_amount',
+                        'promo_image',
+                        'is_status',
+                        'duration_id'
+                    ]);
+
 
         ?>
         <?php foreach($cards->sortByDesc('promo_amount') as $card){ ?> 
@@ -65,7 +84,7 @@ class MembershipCardController extends Controller
                         <div class="dropdown-menu dropdown-menu-end">
 
                             <!-- item-->
-                            <a href="javascript:void(0);" data-id="<?php echo $card->id; ?>" class="dropdown-item view_info"><i class="mdi mdi-eye me-1"></i> View</a>
+                            <a href="javascript:void(0);" data-id="<?php echo $card->id; ?>" class="dropdown-item view_info"><i class="mdi mdi-eye me-1"></i> View Privileges</a>
                             <!-- item-->
                             <a href="javascript:void(0);" data-id="<?php echo $card->id; ?>" class="dropdown-item edit_info"><i class="mdi mdi-square-edit-outline me-1"></i> Edit</a>
                             <!-- item-->
@@ -73,7 +92,18 @@ class MembershipCardController extends Controller
                             <a href="javascript:void(0);" data-id="<?php echo $card->id; ?>" class="dropdown-item text-danger remove_info"><i class="mdi mdi-trash-can-outline me-1"></i> Detele</a>
                         </div>
                     </div>
-                    <h4 class="header-title"><?php echo $card->promo_code; ?></h4>
+                    <?php 
+                        if(!empty($card->cardpoints[0]->points)){
+
+                            $str = $card->cardpoints[0]->points > 1 ? 'points' : 'point';
+                            $pts = "(".$this->formatPoints($card->cardpoints[0]->points)." ".$str.")";
+                        }else{
+                            $pts = '';
+                        }
+
+
+                    ?>
+                    <h4 class="header-title"><?php echo $card->promo_code; ?> <span style="font-size: 10px;"><?php echo $pts; ?></span></h4>
                     <div class="d-flex justify-content-center">
                         <img src="<?php echo $card->promo_image; ?>" alt="SGH Image" style="height: 210px; width: 160px;">
                     </div>
@@ -113,6 +143,12 @@ class MembershipCardController extends Controller
 
     }
 
+
+    public function formatPoints($value): string
+    {
+        return rtrim(rtrim($value, '0'), '.');
+    }
+
     public function create(Request $request, Promos $promo){
 
         $request->validate([
@@ -133,31 +169,42 @@ class MembershipCardController extends Controller
             'duration_id.required' => 'The duration is required.',
         ]);
 
+        DB::beginTransaction();
 
-        // Save the record
-        $promo->promo_code = $request->promo_code;
-        $promo->promo_amount = $request->promo_amount;
-        $promo->is_status = $request->is_status;
-        $promo->promo_image = $request->promo_image;
-        $promo->duration_id = $request->duration_id;
-        $promo->save();
+        try {
+            
+            // Save the record
+            $promo->promo_code = $request->promo_code;
+            $promo->promo_amount = $request->promo_amount;
+            $promo->is_status = $request->is_status;
+            $promo->promo_image = $request->promo_image;
+            $promo->duration_id = $request->duration_id;
+            $promo->save();
 
-        $items_description = $request->items_description;
-        $items_points = $request->items_points;
-        $items_amount = $request->items_amount;
+            $items_description = $request->items_description;
+            $items_points = $request->items_points;
+            $items_amount = $request->items_amount;
 
-        // Loop through cardpoints
-        foreach ($items_description as $index => $val) {
-            CardPoints::create([
-                'promo_id'    => $promo->id,
-                'description' => $items_description[$index],
-                'points'      => $items_points[$index] ?? 0,
-                'amount'      => $items_amount[$index] ?? 0,
-            ]);
+            // Loop through cardpoints
+            foreach ($items_description as $index => $val) {
+                CardPoints::create([
+                    'promo_id'    => $promo->id,
+                    'description' => $items_description[$index],
+                    'points'      => $items_points[$index] ?? 0,
+                    'amount'      => $items_amount[$index] ?? 0,
+                ]);
+            }
+
+            //LOGS
+            MyHelper::log_activity('added a new membership card', 'Membership Card : '.$request->promo_code);
+
+            DB::commit();
+            return ['stat' => 'success', 'msg' => 'The promo has been successfully created!'];
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return ['stat' => 'error', 'msg' => 'Failed to create member. '.$e->getMessage()];
         }
-
-        $response['stat'] = 'success';
-        $response['msg'] = 'The promo has been successfully created!';
 
         // Return as JSON
         return response()->json($response);
@@ -168,7 +215,7 @@ class MembershipCardController extends Controller
 
         $response['data'] = Promos::active()
                                 ->with('duration:id,duration')
-                                ->with('cardpoints:id,promo_id,description,points,amount') // include promo_id so relationship works
+                                ->with('cardpoints:id,promo_id,description,points,amount') 
                                 ->where('id', $request->promo_id)
                                 ->first([
                                     'id',
@@ -192,7 +239,7 @@ class MembershipCardController extends Controller
                 'required',
                 'string',
                 Rule::unique('promos', 'promo_code')
-                    ->ignore($request->promo_id, 'id') // allow updating same record
+                    ->ignore($request->promo_id, 'id') 
                     ->where(fn ($q) => $q->where('is_active', true)
                                  ->where('is_deleted', false)),
             ],
@@ -206,40 +253,49 @@ class MembershipCardController extends Controller
             'duration_id.required' => 'The duration is required.',
         ]);
 
+        DB::beginTransaction();
 
-        //Update the record
-        $update = [
-            'promo_code' => $request->promo_code,
-            'promo_amount' => $request->promo_amount,
-            'is_status' => $request->is_status,
-            'promo_image' => $request->promo_image,
-            'duration_id' => $request->duration_id,
-        ];
+        try {
+            
+            //Update the record
+            $update = [
+                'promo_code' => $request->promo_code,
+                'promo_amount' => $request->promo_amount,
+                'is_status' => $request->is_status,
+                'promo_image' => $request->promo_image,
+                'duration_id' => $request->duration_id,
+            ];
 
-        $promo::where('id', $request->promo_id)->update($update);
+            $promo::where('id', $request->promo_id)->update($update);
 
 
-        $items_id = $request->items_id;
-        $items_description = $request->items_description;
-        $items_points = $request->items_points;
-        $items_amount = $request->items_amount;
+            $items_id = $request->items_id;
+            $items_description = $request->items_description;
+            $items_points = $request->items_points;
+            $items_amount = $request->items_amount;
 
-        // Loop through cardpoints
-        foreach ($items_description as $index => $val) {
-            // Update existing
-            CardPoints::where('id', $items_id[$index])
-                ->update([
-                    'description' => $items_description[$index],
-                    'points'      => $items_points[$index] ?? 0,
-                    'amount'      => $items_amount[$index] ?? 0,
-                ]);
+            // Loop through cardpoints
+            foreach ($items_description as $index => $val) {
+                // Update existing
+                CardPoints::where('id', $items_id[$index])
+                    ->update([
+                        'description' => $items_description[$index],
+                        'points'      => $items_points[$index] ?? 0,
+                        'amount'      => $items_amount[$index] ?? 0,
+                    ]);
+            }
+
+            //LOGS
+            MyHelper::log_activity('updated a membership card', 'Membership Card : '.$request->promo_code);
+
+            DB::commit();
+
+            return ['stat' => 'success', 'msg' => 'The card has been successfully updated!'];
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return ['stat' => 'error', 'msg' => 'Failed to create card. '.$e->getMessage()];
         }
-
-        $response['stat']        = 'success';
-        $response['msg']         = 'The promo has been successfully updated!';
-        
-        // Return as JSON
-        return response()->json($response);
 
     }
 
@@ -259,11 +315,17 @@ class MembershipCardController extends Controller
             File::delete(public_path($promo->promo_image));
         }*/
 
+        //LOGS
+        $promoInfo = Promos::where('id', $request->promo_id)->first();
+
+        MyHelper::log_activity('removed a membership card', 'Membership Card : '.$promoInfo->promo_code);
+
         return response()->json([
             'title' => 'Deleted!',
             'stat'  => 'success',
             'msg'   => 'The promo has been successfully deleted!.'
         ]);
+ 
     }
 
 
@@ -324,7 +386,7 @@ class MembershipCardController extends Controller
                                             'promo',
                                             'typeOfPrivilege',
                                             'coverImage',
-                                            'access.role' // 👈 important
+                                            'access.role' 
                                         ])
                                         ->where('is_active', true)
                                         ->where('is_deleted', false)
@@ -342,7 +404,7 @@ class MembershipCardController extends Controller
                                             'number_of_usage'
                                         ]);
         } else {
-            
+
             // promo_id does not exist
             $data['details'] = TypeOfPrivilege::with(['promo' => function($q) {
                                         $q->where('is_active', true)
@@ -365,9 +427,14 @@ class MembershipCardController extends Controller
                                         'type_of_privilege_desc',
                                         'promo_id'
                                     ]);
+                                    
         }
 
-        
+        //LOGS
+        $promoInfo = Promos::where('id', $request->promo_id)->first();
+
+        MyHelper::log_activity('view a membership card description', 'Membership Card : '.$promoInfo->promo_code);
+
         return view('preview.carddesc', $data); 
     }
 
@@ -482,67 +549,85 @@ class MembershipCardController extends Controller
 
     public function create_privilege(Request $request, ListsOfPrivileges $lop)
     {
-        $image = new ListsOfPrivilegesImage;
-        $access = new AccessRight;
 
-        // assign fields
-        $lop->promo_id = $request->promo_id;
-        $lop->top_id = $request->top_id;
-        $lop->privilege_name = $request->privilege_name;
-        $lop->is_once_used = $request->is_once_used;
+        DB::beginTransaction();
 
-        // set number_of_usage based on is_once_used
-        switch ($request->is_once_used) {
-            case '1':
-            case '4':
-            case '5':
-                $lop->number_of_usage = 1;
-                break;
-            case '2':
-            case '6':
-                $lop->number_of_usage = 0;
-                break;
-            case '3':
-                $lop->number_of_usage = $request->number_of_usage ?? 0;
-                break;
-            default:
-                $lop->number_of_usage = 0;
-                break;
-        }
+        try {
 
-        $lop->lop_description = $request->lop_description;
-        $lop->save();
+            $image = new ListsOfPrivilegesImage;
+            $access = new AccessRight;
 
-        // insert access rights
-        if ($request->filled('access_id')) {
-            foreach ($request->access_id as $aid) {
-                $access->create([
-                    'lop_id'  => $lop->id,
-                    'role_id' => $aid
-                ]);
+            // assign fields
+            $lop->promo_id = $request->promo_id;
+            $lop->top_id = $request->top_id;
+            $lop->privilege_name = $request->privilege_name;
+            $lop->is_once_used = $request->is_once_used;
+
+            // set number_of_usage based on is_once_used
+            switch ($request->is_once_used) {
+                case '1':
+                case '4':
+                case '5':
+                    $lop->number_of_usage = 1;
+                    break;
+                case '2':
+                case '6':
+                    $lop->number_of_usage = 0;
+                    break;
+                case '3':
+                    $lop->number_of_usage = $request->number_of_usage ?? 0;
+                    break;
+                default:
+                    $lop->number_of_usage = 0;
+                    break;
             }
-        }
 
-        // insert privilege images
-        if ($request->filled('items_images')) {
-            $imgs   = explode(',', $request->items_images);
-            $covers = explode(',', $request->items_cover);
+            $lop->lop_description = $request->lop_description;
+            $lop->save();
 
-            foreach ($imgs as $i => $img) {
-                $image->create([
-                    'promo_id'        => $request->promo_id,
-                    'top_id'          => $request->top_id,
-                    'lop_id'          => $lop->id,
-                    'is_cover_photo'  => ($covers[$i] ?? 'false') === 'true',
-                    'privilege_photo' => $img,
-                ]);
+            // insert access rights
+            if ($request->filled('access_id')) {
+                foreach ($request->access_id as $aid) {
+                    $access->create([
+                        'lop_id'  => $lop->id,
+                        'role_id' => $aid
+                    ]);
+                }
             }
+
+            // insert privilege images
+            if ($request->filled('items_images')) {
+                $imgs   = explode(',', $request->items_images);
+                $covers = explode(',', $request->items_cover);
+
+                foreach ($imgs as $i => $img) {
+                    $image->create([
+                        'promo_id'        => $request->promo_id,
+                        'top_id'          => $request->top_id,
+                        'lop_id'          => $lop->id,
+                        'is_cover_photo'  => ($covers[$i] ?? 'false') === 'true',
+                        'privilege_photo' => $img,
+                    ]);
+                }
+            }
+
+            //LOGS
+            MyHelper::log_activity('added a membership privilege', 'Description : <br>'.$request->lop_description);
+
+            DB::commit();
+
+            return [
+                'stat' => 'success', 
+                'msg' => 'The privilege was successfully created.',
+                'row_added' => ListsOfPrivileges::where('id', $lop->id)->first(),
+            ];
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return ['stat' => 'error', 'msg' => 'Failed to create privilege. '.$e->getMessage()];
         }
 
-        return [
-            'stat'      => 'success',
-            'msg'       => 'The privilege was successfully created.',
-        ];
+
     }
 
     public function edit_privilege(Request $request){
@@ -607,22 +692,17 @@ class MembershipCardController extends Controller
                 }
             }
 
-            //Save Logs
-            $user     = Auth::user();
-            $fullname = $user->user_fname . ' ' . $user->user_lname;
+            //LOGS
+            MyHelper::log_activity('updated a membership privilege', 'Description : <br>'.$request->lop_description);
 
-            Logs::create([
-                'user_id'       => $user->id,
-                'date_created'  => now(),
-                'logs'          => "{$fullname} modified privilege details",
-                'content_logs'  => "Description : {$request->lop_description}<br> Limit : {$lop_number_of_usage}",
-            ]);
 
             DB::commit();
 
+
             return [
-                'stat'        => 'success',
-                'msg'         => 'The privilege was successfully updated.',
+                'stat' => 'success', 
+                'msg' => 'The privilege was successfully updated.',
+                'row_updated' => ListsOfPrivileges::where('id', $request->privilege_id)->first(),
             ];
 
         } catch (\Exception $e) {
@@ -646,6 +726,11 @@ class MembershipCardController extends Controller
 
         $response['stat']        = 'success';
         $response['msg']         = 'The privilege was successfully deleted!';
+
+        //LOGS
+        $card = Listsofprivileges::where('id', $request->privilege_id)->first();
+
+        MyHelper::log_activity('removed a membership privilege', 'Description : <br>'.$card->lop_description);
 
         return $response;
 

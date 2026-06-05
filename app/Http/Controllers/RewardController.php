@@ -6,12 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Rewards;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use App\Helper\MyHelper;
 
 class RewardController extends Controller{
 
     public function index(){
 
         $this->params['script'] = '<script src="assets/scripts/reward.event.handlers.js?ver=1.0.0"></script>';
+
+        //LOGS
+        MyHelper::log_activity('viewed rewards', 'Rewards Panel');
+
         return view('pages.reward',$this->params);
 
     }
@@ -47,6 +52,9 @@ class RewardController extends Controller{
 
         $response['stat'] = 'success';
         $response['msg'] = 'The reward was successfully created.';
+
+        //LOGS
+        MyHelper::log_activity('added a new reward', 'Reward : '.$request->reward);
 
         return $response;
 
@@ -84,6 +92,9 @@ class RewardController extends Controller{
         $response['row_updated']   = Rewards::where('id', $request->reward_id)
                                         ->first();
 
+        //LOGS
+        MyHelper::log_activity('updated a reward', 'Reward : '.$request->reward);
+
         return $response;
 
     } 
@@ -98,6 +109,11 @@ class RewardController extends Controller{
 
         $response['stat']        = 'success';
         $response['msg']         = 'The reward was successfully deleted!';
+
+        //LOGS
+        $rewardInfo = Rewards::where('id', $request->reward_id)->first();
+
+        MyHelper::log_activity('removed a reward', 'Reward : '.$rewardInfo->reward);
 
         return $response;
 

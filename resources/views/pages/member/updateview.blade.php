@@ -59,7 +59,7 @@
                                         <div class="col-md-6">
                                             <div class="mb-3">
                                                 <label for="billing-first-name" class="form-label">Account No.</label>
-                                                <input class="form-control" type="text" placeholder="[Auto-Generated]" readonly value="{{ $memberInfo->memberPromo->member->account_no }}">
+                                                <input class="form-control" type="text" placeholder="[Auto-Generated]" readonly value="{{ $memberInfo->memberPromo->member->account_no }}" id="account_no" name="account_no">
                                             </div>
                                         </div>
                                         <div class="col-md-6">
@@ -201,7 +201,19 @@
                                             </div>
                                         </div>
                                     </div> <!-- end row -->
-                                    <div class="row mt-4">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="mb-3">
+                                                <label for="payment_method" class="form-label">Payment Method </label>
+                                                <select id="payment_method" name="payment_method" class="form-control">
+                                                    <option value="Cash" selected>Cash</option>
+                                                </select>
+
+                                                <div class="invalid-feedback" id="error-payment_method"></div>
+                                            </div>
+                                        </div>
+                                    </div> <!-- end row -->
+                                    <div class="row">
                                         <div class="col-md-12">
                                             <div class="mb-3">
                                                 <label for="or_number" class="form-label">Receipt No </label>
